@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Actions\CopyImageToReserveStorage as CopyImageToReserveStorageAction;
 use App\Models\Image;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -9,6 +10,10 @@ use Illuminate\Foundation\Queue\Queueable;
 class CopyImageToReserveStorage implements ShouldQueue
 {
     use Queueable;
+
+    public $tries = 5;
+
+    public $backoff = [10, 30, 60, 120];
 
     /**
      * Create a new job instance.
@@ -19,7 +24,7 @@ class CopyImageToReserveStorage implements ShouldQueue
     /**
      * Execute the job.
      */
-    public function handle(): void
+    public function handle(CopyImageToReserveStorageAction $copyImageToReserveStorage): void
     {
         $image = Image::where('id', $this->imageId)
             ->where('is_copied_to_reserve_storage', false)
@@ -29,6 +34,6 @@ class CopyImageToReserveStorage implements ShouldQueue
             return;
         }
 
-        // $copyImageToReserveStorage($image);
+        $copyImageToReserveStorage($image);
     }
 }
