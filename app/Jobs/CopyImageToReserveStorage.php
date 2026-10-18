@@ -25,6 +25,10 @@ class CopyImageToReserveStorage implements ShouldQueue
             ->where('is_copied_to_reserve_storage', false)
             ->first();
 
-        // $minifyImage($image);
+        if (empty($image)) {
+            return;
+        }
+
+        // $copyImageToReserveStorage($image);
     }
 }

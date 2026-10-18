@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Image\ImageManager;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
@@ -19,6 +21,10 @@ class AppServiceProvider extends ServiceProvider
         // Authentication is disabled: Fortify must not register any of its
         // routes (login, logout, password reset, two-factor, passkeys).
         Fortify::ignoreRoutes();
+
+        $this->app->singleton(ImageManager::class, function () {
+            return new ImageManager(new \Intervention\Image\Drivers\Gd\Driver());
+        });
     }
 
     /**
@@ -49,5 +55,7 @@ class AppServiceProvider extends ServiceProvider
                 ->uncompromised()
             : null,
         );
+
+        Model::shouldBeStrict(! $this->app->isProduction());
     }
 }

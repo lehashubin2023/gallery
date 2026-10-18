@@ -13,7 +13,10 @@ class MinifyImage implements ShouldQueue
     /**
      * Create a new job instance.
      */
-    public function __construct(private int $imageId)
+    public function __construct(
+        private int $imageId,
+        private MinifyImage $minifyImage
+    )
     {}
 
     /**
@@ -25,6 +28,10 @@ class MinifyImage implements ShouldQueue
             ->where('is_minified', false)
             ->first();
 
-        // $minifyImage($image);
+        if (empty($image)) {
+            return;
+        }
+
+        $this->minifyImage($image);
     }
 }
