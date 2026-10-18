@@ -41,7 +41,6 @@ return [
         'windows' => [
             'driver' => 'local',
             'root' => env('WINDOWS_PATH', '/mnt/c/gallery'),
-            'serve' => true,
             'throw' => true,
             'report' => false,
         ],

@@ -24,7 +24,7 @@ class StoreImageRequest extends FormRequest
     {
         return [
             'images' => 'required|min:1|max:20',
-            'images.*' => 'file|max:20480',
+            'images.*' => 'image|max:20480',
             'save_as_group' => 'required|int',
         ];
     }
