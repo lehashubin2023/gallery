@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Actions;
+
+use App\Jobs\CopyImageToReserveStorage;
+use App\Jobs\MinifyImage;
+use App\Models\Image;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Bus;
+
+class StoreImage
+{
+    public function __invoke(UploadedFile $uploadedImage, ?int $group = null)
+    {
+        $name = $uploadedImage->store(options: 'public');
+
+        $id = Image::create([
+            'name' => $name,
+            'group' => $group,
+        ]);
+
+        Bus::chain([
+            new MinifyImage($id),
+            new CopyImageToReserveStorage($id),
+            // AI meta description dispatch
+        ]);
+    }
+}

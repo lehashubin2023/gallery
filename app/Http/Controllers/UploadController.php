@@ -2,9 +2,22 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Actions\StoreImages;
+use App\Actions\StoreImagesAsGroup;
+use App\Http\Requests\StoreImageRequest;
 
 class UploadController extends Controller
 {
-    //
+    public function storeImages(
+        StoreImageRequest $request, 
+        StoreImages $storeImages, 
+        StoreImagesAsGroup $storeImagesAsGroup
+    ) 
+    {
+        if ($request->save_as_group) {
+            $storeImagesAsGroup($request->file('images'));
+        } else {
+            $storeImages($request->file('images'));
+        }
+    }
 }

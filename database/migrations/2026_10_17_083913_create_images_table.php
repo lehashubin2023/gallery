@@ -14,8 +14,10 @@ return new class extends Migration
         Schema::create('images', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->string('original_name');
-            $table->tinyInteger('is_minified');
+            $table->tinyInteger('is_minified')
+                ->default(0);
+            $table->tinyInteger('is_copied_to_reserve_storage')
+                ->default(0);
             $table->integer('group')
                 ->unsigned();
             $table->text('description')
