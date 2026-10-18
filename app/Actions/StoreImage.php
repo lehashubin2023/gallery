@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Bus;
 
 class StoreImage
 {
-    public function __invoke(UploadedFile $uploadedImage, ?int $group = null)
+    public function exec(UploadedFile $uploadedImage, ?int $group = null)
     {
         $name = $uploadedImage->store(options: 'public');
 

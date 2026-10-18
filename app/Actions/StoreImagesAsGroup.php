@@ -10,12 +10,12 @@ class StoreImagesAsGroup
     public function __construct(private StoreImage $storeImage)
     {}
 
-    public function __invoke(array $uploadedImages)
+    public function exec(array $uploadedImages)
     {
         $group = Image::latest('group')->value();
 
         foreach ($uploadedImages as $image) {
-            $this->storeImage($image, $group);
+            $this->storeImage->exec($image, $group);
         }
     }
 }

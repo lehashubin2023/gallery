@@ -9,10 +9,10 @@ class StoreImages
     public function __construct(private StoreImage $storeImage)
     {}
 
-    public function __invoke(array $uploadedImages)
+    public function exec(array $uploadedImages)
     {
         foreach ($uploadedImages as $image) {
-            $this->storeImage($image);
+            $this->storeImage->exec($image);
         }
     }
 }

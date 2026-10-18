@@ -10,7 +10,7 @@ class MinifyImage
     public function __construct(private ImageManager $imageManager)
     {}
 
-    public function __invoke(Image $image)
+    public function exec(Image $image)
     {
         $processImage = $this->imageManager->read($image->full_path);
         $minifiedImage = $processImage->toWebp(quality: 70);

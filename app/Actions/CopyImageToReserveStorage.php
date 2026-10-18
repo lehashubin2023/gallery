@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Storage;
 
 class CopyImageToReserveStorage
 {
-    public function __invoke(Image $image)
+    public function exec(Image $image)
     {
         Storage::disk('public')->copyToDisk('windows', $image->full_path);
 
