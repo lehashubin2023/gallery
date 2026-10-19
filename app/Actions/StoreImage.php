@@ -14,15 +14,15 @@ class StoreImage
     {
         $name = $uploadedImage->store(options: 'public');
 
-        $id = Image::create([
+        $image = Image::create([
             'name' => $name,
             'group' => $group,
         ]);
 
         Bus::chain([
-            new MinifyImage($id),
-            new CopyImageToReserveStorage($id),
+            new MinifyImage($image->id),
+            new CopyImageToReserveStorage($image->id),
             // AI meta description dispatch
-        ]);
+        ])->dispatch();
     }
 }

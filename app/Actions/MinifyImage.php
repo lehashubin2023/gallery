@@ -3,18 +3,19 @@
 namespace App\Actions;
 
 use App\Models\Image;
-use Illuminate\Image\ImageManager;
+use Intervention\Image\Format;
+use Intervention\Image\Interfaces\ImageManagerInterface;
 
 class MinifyImage
 {
-    public function __construct(private ImageManager $imageManager)
+    public function __construct(private ImageManagerInterface $imageManager,)
     {}
 
     public function exec(Image $image)
     {
-        $processImage = $this->imageManager->read($image->full_path);
-        $minifiedImage = $processImage->toWebp(quality: 70);
-        $minifiedImage->save($image->full_minified_path);
+        $processImage = $this->imageManager->decodePath($image->full_path);
+        $processImage->encodeUsingFormat(Format::WEBP, quality: 70)
+            ->save($image->full_minified_path);
 
         $image->update([
             'is_minified' => true

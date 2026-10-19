@@ -12,7 +12,8 @@ class StoreImagesAsGroup
 
     public function exec(array $uploadedImages)
     {
-        $group = Image::latest('group')->value();
+        $group = Image::latest('group')->value('group') ?? 0;
+        $group++;
 
         foreach ($uploadedImages as $image) {
             $this->storeImage->exec($image, $group);

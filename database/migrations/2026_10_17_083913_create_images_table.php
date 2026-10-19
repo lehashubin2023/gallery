@@ -19,6 +19,7 @@ return new class extends Migration
             $table->tinyInteger('is_copied_to_reserve_storage')
                 ->default(0);
             $table->integer('group')
+                ->nullable()
                 ->unsigned();
             $table->text('description')
                 ->nullable();

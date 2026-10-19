@@ -22,6 +22,7 @@ services:
     volumes:
       - ./:/var/www
       - ./docker/php/php.ini:/usr/local/etc/php/conf.d/zz-custom.ini:ro
+      - ${WINDOWS_PATH:-/mnt/c/gallery}:${WINDOWS_PATH:-/mnt/c/gallery}
       # - ./docker/supervisor/horizon.conf:/etc/supervisor/conf.d/horizon.conf:ro
     working_dir: /var/www
     # command: ["supervisord", "-c", "/etc/supervisor/conf.d/horizon.conf"]

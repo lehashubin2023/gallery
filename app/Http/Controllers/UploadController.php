@@ -12,12 +12,14 @@ class UploadController extends Controller
         StoreImageRequest $request,
         StoreImages $storeImages,
         StoreImagesAsGroup $storeImagesAsGroup
-    )
+    ): \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
     {
         if ($request->save_as_group) {
             $storeImagesAsGroup->exec($request->file('images'));
         } else {
             $storeImages->exec($request->file('images'));
         }
+
+        return response(null, 201);
     }
 }

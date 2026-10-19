@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class Image extends Model
 {
@@ -22,7 +23,7 @@ class Image extends Model
         ];
     }
 
-    protected $fillable = ['name', 'is_minified', 'group', 'description', 'meta_description'];
+    protected $fillable = ['name', 'is_minified', 'is_copied_to_reserve_storage', 'group', 'description', 'meta_description'];
 
     /**
      * Get full image path
@@ -30,7 +31,7 @@ class Image extends Model
     protected function fullPath(): Attribute
     {
         return Attribute::make(
-            get: fn (string $value) => storage_path('app/'.$this->name),
+            get: fn () => Storage::path($this->name),
         );
     }
 
@@ -42,7 +43,7 @@ class Image extends Model
         $preparedMinifiedDirPath = ltrim(rtrim(self::MINIFIED_DIR, '/'), '/');
 
         return Attribute::make(
-            get: fn (string $value) => storage_path('app/'.$preparedMinifiedDirPath.'/'.$this->name),
+            get: fn () => Storage::path($preparedMinifiedDirPath.'/'.$this->name),
         );
     }
 }

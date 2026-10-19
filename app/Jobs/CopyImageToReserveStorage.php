@@ -34,6 +34,6 @@ class CopyImageToReserveStorage implements ShouldQueue
             return;
         }
 
-        $copyImageToReserveStorage($image);
+        $copyImageToReserveStorage->exec($image);
     }
 }

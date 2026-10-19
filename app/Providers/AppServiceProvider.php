@@ -21,10 +21,6 @@ class AppServiceProvider extends ServiceProvider
         // Authentication is disabled: Fortify must not register any of its
         // routes (login, logout, password reset, two-factor, passkeys).
         Fortify::ignoreRoutes();
-
-        $this->app->singleton(ImageManager::class, function () {
-            return new ImageManager(new \Intervention\Image\Drivers\Gd\Driver());
-        });
     }
 
     /**

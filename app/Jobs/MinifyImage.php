@@ -34,6 +34,6 @@ class MinifyImage implements ShouldQueue
             return;
         }
 
-        $minifyImage($image);
+        $minifyImage->exec($image);
     }
 }
