@@ -41,9 +41,10 @@ class Image extends Model
     protected function fullMinifiedPath(): Attribute
     {
         $preparedMinifiedDirPath = ltrim(rtrim(self::MINIFIED_DIR, '/'), '/');
+        $changedExtenstionName = pathinfo($this->name)['filename'].'.webp';
 
         return Attribute::make(
-            get: fn () => Storage::path($preparedMinifiedDirPath.'/'.$this->name),
+            get: fn () => Storage::path($preparedMinifiedDirPath.'/'.$changedExtenstionName),
         );
     }
 }
