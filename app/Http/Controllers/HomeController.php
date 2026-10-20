@@ -10,14 +10,13 @@ class HomeController extends Controller
 {
     public function index(IndexRequest $request)
     {
-        $validated = $request->validated();
-
-        $images = Image::when($validated['last'] ?? null, fn($q) => $q->where('id', '>', $validated['last']))
-            ->orderBy('created_at', $validated['order_by'] ?? 'ASC')
+        $images = Image::when($request?->last ?? false, fn($q) => $q->where('id', '>', $request->last))
+            ->when($request?->tags ?? false, fn($q) => $q->whereHas('tags', fn($q) => $q->whereIn('tags.id', $request->tags)))
+            ->orderBy('created_at', $request?->order_by ?? 'ASC')
             ->limit(40)
             ->get();
 
-            // TODO: add resource, tag, search
+            // TODO: add resource, search
         return Inertia::response([
             'images' => $images,
             'last' => $images->last()->pluck('id')
@@ -26,11 +25,6 @@ class HomeController extends Controller
 
     public function getImages(IndexRequest $request)
     {
-        $validated = $request->validated();
 
-        $images = Image::when($validated['last'] ?? null, fn($q) => $q->where('id', '>', $validated['last']))
-            ->orderBy('created_at', $validated['order_by'] ?? 'ASC')
-            ->limit(40)
-            ->get();
     }
 }

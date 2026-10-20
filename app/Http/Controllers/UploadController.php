@@ -20,6 +20,6 @@ class UploadController extends Controller
             $storeImages->exec($request->file('images'));
         }
 
-        return response(null, 201);
+        return response(status: 201);
     }
 }
