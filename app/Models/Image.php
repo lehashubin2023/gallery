@@ -25,6 +25,11 @@ class Image extends Model
 
     protected $fillable = ['name', 'is_minified', 'is_copied_to_reserve_storage', 'group', 'description', 'meta_description'];
 
+    public function tags()
+    {
+        return $this->belongsToMany(Tag::class);
+    }
+
     /**
      * Get full image path
      */

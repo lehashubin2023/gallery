@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Image;
+use App\Models\Tag;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -16,6 +18,15 @@ return new class extends Migration
             $table->bigInteger('tag_id');
 
             $table->unique(['image_id', 'tag_id']);
+
+            $table->foreignIdFor(Image::class)
+                ->constrained()
+                ->onDelete('cascade')
+                ->onUpdate('cascade');
+            $table->foreignIdFor(Tag::class)
+                ->constrained()
+                ->onDelete('cascade')
+                ->onUpdate('cascade');
         });
     }
 
