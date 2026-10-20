@@ -15,16 +15,21 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->tinyInteger('is_minified')
-                ->default(0);
+                ->default(0)
+                ->unsigned();
             $table->tinyInteger('is_copied_to_reserve_storage')
-                ->default(0);
+                ->default(0)
+                ->unsigned();
+            $table->tinyInteger('is_main')
+                ->default(0)
+                ->unsigned();
             $table->integer('group')
                 ->nullable()
                 ->unsigned();
             $table->text('description')
                 ->nullable();
-            $table->text('meta_description')
-                ->nullable();
+            // $table->text('meta_description')
+            //     ->nullable();
             $table->timestamps();
 
             $table->index('group');

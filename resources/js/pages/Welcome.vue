@@ -1,7 +1,12 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
+import { Head, defineProps } from '@inertiajs/vue3';
 import { ref } from 'vue';
 
+const props = defineProps({
+  images: Array,
+  last: Number
+});
+console.log(props)
 const files = ref<FileList | null>(null);
 const grouping = ref('none');
 const loading = ref(false);
@@ -91,5 +96,9 @@ const handleUpload = async () => {
       <div v-if="message" style="margin-top: 1rem; padding: 0.5rem; background: #f0f0f0; border-radius: 4px;">
         {{ message }}
       </div>
+    </div>
+
+    <div style="height: 100px;">
+        <img with="200px" v-for="image in images.data" :key="image.url" :src="image.url" alt="">
     </div>
 </template>

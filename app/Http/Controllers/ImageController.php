@@ -5,14 +5,27 @@ namespace App\Http\Controllers;
 use App\Actions\DeleteImage;
 use App\Actions\EditImage;
 use App\Http\Requests\Image\EditRequest;
+use App\Http\Resources\ImageResource;
 use App\Models\Image;
 
 class ImageController extends Controller
 {
     public function get(Image $image)
     {
-        // TODO: add resource
-        return response($image);
+        $image->load('tags');
+
+        if (isset($image->group)) {
+            $images = Image::where('group', $image->group)
+                ->orderBy('is_main', 'DESC')
+                ->get();
+        } else {
+            $images = [$image];
+        }
+
+        return response([
+            'info' => new ImageResource($image),
+            'list' => ImageResource::collection($images),
+        ]);
     }
 
     public function edit(EditRequest $request, Image $image, EditImage $editImage)

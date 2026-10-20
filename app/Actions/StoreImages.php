@@ -12,7 +12,7 @@ class StoreImages
     public function exec(array $uploadedImages)
     {
         foreach ($uploadedImages as $image) {
-            $this->storeImage->exec($image);
+            $this->storeImage->exec($image, true);
         }
     }
 }

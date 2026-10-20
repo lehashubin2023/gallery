@@ -5,10 +5,26 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
+use Laravel\Scout\Searchable;
 
 class Image extends Model
 {
+    use Searchable;
+
     const MINIFIED_DIR = '/minified';
+
+    /**
+     * Get the indexable data array for the model.
+     *
+     * @return array
+     */
+    public function toSearchableArray()
+    {
+        return [
+            'id' => $this->getKey(),
+            'description' => $this->description
+        ];
+    }
 
     /**
      * Get the attributes that should be cast.
@@ -19,15 +35,16 @@ class Image extends Model
     {
         return [
             'group' => 'int',
-            'is_minified' => 'boolean'
+            'is_minified' => 'boolean',
+            'is_main' => 'boolean',
         ];
     }
 
-    protected $fillable = ['name', 'is_minified', 'is_copied_to_reserve_storage', 'group', 'description', 'meta_description'];
+    protected $fillable = ['name', 'is_minified', 'is_copied_to_reserve_storage', 'is_main', 'group', 'description', 'meta_description'];
 
     public function tags()
     {
-        return $this->belongsToMany(Tag::class);
+        return $this->belongsToMany(Tag::class, 'image_tags');
     }
 
     /**
@@ -45,11 +62,38 @@ class Image extends Model
      */
     protected function fullMinifiedPath(): Attribute
     {
-        $preparedMinifiedDirPath = ltrim(rtrim(self::MINIFIED_DIR, '/'), '/');
-        $changedExtenstionName = pathinfo($this->name)['filename'].'.webp';
-
         return Attribute::make(
-            get: fn () => Storage::path($preparedMinifiedDirPath.'/'.$changedExtenstionName),
+            get: fn () => Storage::path(self::MINIFIED_DIR.'/'.$this->minified_name),
+        );
+    }
+
+    /**
+     * Get full image url
+     */
+    protected function url(): Attribute
+    {
+        return Attribute::make(
+            get: fn () => Storage::url($this->name),
+        );
+    }
+
+    /**
+     * Get full minified image url
+     */
+    protected function minifiedUrl(): Attribute
+    {
+        return Attribute::make(
+            get: fn () => Storage::url(self::MINIFIED_DIR.'/'.$this->minified_name),
+        );
+    }
+
+    /**
+     * Get name of minified image
+     */
+    protected function minifiedName(): Attribute
+    {
+        return Attribute::make(
+            get: fn () => pathinfo($this->name)['filename'].'.webp',
         );
     }
 }

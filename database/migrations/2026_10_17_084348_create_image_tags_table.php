@@ -14,11 +14,6 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('image_tags', function (Blueprint $table) {
-            $table->bigInteger('image_id');
-            $table->bigInteger('tag_id');
-
-            $table->unique(['image_id', 'tag_id']);
-
             $table->foreignIdFor(Image::class)
                 ->constrained()
                 ->onDelete('cascade')
@@ -27,6 +22,8 @@ return new class extends Migration
                 ->constrained()
                 ->onDelete('cascade')
                 ->onUpdate('cascade');
+
+            $table->unique(['image_id', 'tag_id']);
         });
     }
 

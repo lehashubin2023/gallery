@@ -12,11 +12,13 @@ class StoreImagesAsGroup
 
     public function exec(array $uploadedImages)
     {
+        $isMain = true;
         $group = Image::latest('group')->value('group') ?? 0;
         $group++;
 
         foreach ($uploadedImages as $image) {
-            $this->storeImage->exec($image, $group);
+            $this->storeImage->exec($image, $isMain, $group);
+            $isMain = false;
         }
     }
 }

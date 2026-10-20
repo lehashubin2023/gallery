@@ -10,13 +10,14 @@ use Illuminate\Support\Facades\Bus;
 
 class StoreImage
 {
-    public function exec(UploadedFile $uploadedImage, ?int $group = null)
+    public function exec(UploadedFile $uploadedImage, bool $isMain, ?int $group = null)
     {
         $name = $uploadedImage->store(options: 'public');
 
         $image = Image::create([
             'name' => $name,
             'group' => $group,
+            'is_main' => $isMain,
         ]);
 
         Bus::chain([
