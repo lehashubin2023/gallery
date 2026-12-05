@@ -1,0 +1,62 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Tag;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Tests\TestCase;
+
+class TagTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_factory_creates_tags_with_unique_titles_without_timestamp_columns(): void
+    {
+        $tags = Tag::factory()->count(22)->create();
+
+        $this->assertDatabaseCount('tags', 22);
+        $this->assertCount(22, $tags->pluck('title')->unique());
+        $this->assertNotEmpty($tags->first()->title);
+    }
+
+    public function test_tag_can_be_renamed_and_returns_its_updated_title(): void
+    {
+        $tag = Tag::factory()->create(['title' => 'Nature']);
+
+        $this->putJson(route('tags.edit', $tag), ['title' => 'Landscape'])
+            ->assertOk()
+            ->assertExactJson(['id' => $tag->id, 'title' => 'Landscape']);
+        $this->assertSame('Landscape', $tag->fresh()->title);
+    }
+
+    public function test_duplicate_tag_title_is_rejected_without_changing_the_tag(): void
+    {
+        $tag = Tag::factory()->create(['title' => 'Nature']);
+        Tag::factory()->create(['title' => 'Landscape']);
+
+        $this->putJson(route('tags.edit', $tag), ['title' => 'Landscape'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('title');
+        $this->assertSame('Nature', $tag->fresh()->title);
+    }
+
+    public function test_deleting_a_tag_removes_its_links_but_keeps_images_and_other_tags(): void
+    {
+        $tag = Tag::factory()->create();
+        $otherTag = Tag::factory()->create();
+        $imageId = DB::table('images')->insertGetId(['name' => 'tag-deletion-test.jpg']);
+        DB::table('image_tags')->insert([
+            ['image_id' => $imageId, 'tag_id' => $tag->id],
+            ['image_id' => $imageId, 'tag_id' => $otherTag->id],
+        ]);
+
+        $this->deleteJson(route('tags.delete', $tag))->assertCreated();
+
+        $this->assertDatabaseMissing('tags', ['id' => $tag->id]);
+        $this->assertDatabaseMissing('image_tags', ['tag_id' => $tag->id]);
+        $this->assertDatabaseHas('images', ['id' => $imageId]);
+        $this->assertDatabaseHas('tags', ['id' => $otherTag->id]);
+        $this->assertDatabaseHas('image_tags', ['image_id' => $imageId, 'tag_id' => $otherTag->id]);
+    }
+}
