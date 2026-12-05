@@ -5,7 +5,7 @@ namespace App\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-class ListImageResource extends JsonResource
+class ImageIndexResource extends JsonResource
 {
     /**
      * Transform the resource into an array.
@@ -15,10 +15,8 @@ class ListImageResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'url' => $this->url,
+            'id' => $this->id,
             'minified_url' => $this->minified_url,
-            'is_grouped' => !empty($this->group),
-            'is_minified' => $this->is_minified,
         ];
     }
 }

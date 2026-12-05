@@ -23,10 +23,11 @@ class IndexRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'tag' => 'nullable|int',
-            'search' => 'nullable|string',
+            'tags' => 'nullable|array|max:100',
+            'tags.*' => 'int',
+            'search_query' => 'nullable|string|max:255',
             'sort_by' => 'nullable|in:asc,desc',
-            'last' => 'nullable|int'
+            'last' => 'nullable|int',
         ];
     }
 }

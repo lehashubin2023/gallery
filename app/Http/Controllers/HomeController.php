@@ -2,36 +2,38 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\GetIndexImages;
 use App\Http\Requests\IndexRequest;
-use App\Http\Resources\ListImage;
-use App\Http\Resources\ListImageResource;
+use App\Http\Resources\ImageIndexResource;
 use App\Http\Resources\TagResource;
-use App\Models\Image;
 use App\Models\Tag;
 
 class HomeController extends Controller
 {
-    public function index(IndexRequest $request)
+    const PER_PAGE = 12;
+
+    public function index(IndexRequest $request, GetIndexImages $getIndexImages)
     {
-        // TODO: using search and key set paginate search($request?->search)
-        $images = Image::when($request?->last ?? false, fn($q) => $q->where('id', '>', $request->last))
-            ->when($request?->tags ?? false, fn($q) => $q->whereHas('tags', fn($q) => $q->whereIn('tags.id', $request->tags)))
-            // ->when($request?->search ?? false, fn($q) => $q->search($request->search))
-            ->where('is_main', true)
-            ->orderBy('created_at', $request?->order_by ?? 'ASC')
-            ->limit(40)
-            ->get();
-        $tags = Tag::get();
+        $filters = $request->validated();
+        $images = $getIndexImages->exec($filters, self::PER_PAGE);
 
         return inertia('Welcome', [
-            'images' => ListImageResource::collection($images),
-            'tags' => TagResource::collection($tags),
-            'last' => $images->last()?->id
+            'images' => ImageIndexResource::collection($images)->resolve(),
+            'tags' => TagResource::collection(Tag::get())->resolve(),
+            'last' => $images->last()?->id,
+            'selected_tags' => $filters['tags'] ?? [],
+            'search_query' => $filters['search_query'] ?? '',
+            'sort_by' => $filters['sort_by'] ?? 'desc',
         ]);
     }
 
-    public function getImages(IndexRequest $request)
+    public function getNext(IndexRequest $request, GetIndexImages $getIndexImages)
     {
+        $images = $getIndexImages->exec($request->validated(), self::PER_PAGE);
 
+        return response([
+            'images' => ImageIndexResource::collection($images)->resolve(),
+            'last' => $images->last()?->id,
+        ]);
     }
 }
