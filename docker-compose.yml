@@ -29,23 +29,6 @@ services:
     networks:
       - gallery
 
-  redis:
-    image: redis:7-alpine
-    command: ["redis-server", "--appendonly", "yes"]
-    ports:
-      - "${REDIS_PORT:-6379}:6379"
-    volumes:
-      - redis_data:/data
-    networks:
-      - gallery
-  
-
-volumes:
-  mysql_data:
-    driver: local
-  redis_data:
-    driver: local
-
 networks:
   gallery:
     driver: bridge
