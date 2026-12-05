@@ -4,7 +4,6 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use App\Http\Resources\Tag;
 
 class ImageResource extends JsonResource
 {
@@ -16,8 +15,8 @@ class ImageResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'description' => $this->description,
-            'tags' => $this->whenLoaded('tags', fn() => Tag::collection($this->tags)),
+            'id' => $this->id,
+            'minified_url' => $this->minified_url,
         ];
     }
 }

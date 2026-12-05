@@ -23,8 +23,8 @@ class ImageController extends Controller
         }
 
         return response([
-            'info' => new ImageResource($image),
-            'list' => ImageResource::collection($images),
+            'info' => (new ImageResource($image))->resolve(),
+            'list' => ImageResource::collection($images)->resolve(),
         ]);
     }
 
