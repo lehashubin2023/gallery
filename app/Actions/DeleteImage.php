@@ -7,14 +7,21 @@ use Illuminate\Support\Facades\Storage;
 
 class DeleteImage
 {
+    /**
+     * Delete the image, or the whole group if the image is grouped
+     */
     public function exec(Image $image)
     {
-        $isDeleted = $image->delete();
+        $images = isset($image->group)
+            ? Image::where('group', $image->group)->get()
+            : collect([$image]);
 
-        if ($isDeleted) {
-            Storage::disk('public')->delete($image->full_path);
-            Storage::disk('public')->delete($image->full_minified_path);
-            Storage::disk('windows')->delete($image->full_path);
+        foreach ($images as $item) {
+            if ($item->delete()) {
+                Storage::disk('public')->delete($item->name);
+                Storage::disk('public')->delete(Image::MINIFIED_DIR.'/'.$item->minified_name);
+                Storage::disk('windows')->delete($item->name);
+            }
         }
     }
 }
