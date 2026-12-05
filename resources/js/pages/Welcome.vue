@@ -8,7 +8,7 @@ import {
     ref,
     watch,
 } from 'vue';
-import ConfirmRename from '@/components/gallery/ConfirmRename.vue';
+import ConfirmTagAction from '@/components/gallery/ConfirmTagAction.vue';
 import GalleryIcon from '@/components/gallery/GalleryIcon.vue';
 import GalleryTag from '@/components/gallery/GalleryTag.vue';
 import ImageGrid from '@/components/gallery/ImageGrid.vue';
@@ -49,9 +49,12 @@ const activeImage = ref<GalleryImage | null>(null);
 const sentinel = ref<HTMLElement | null>(null);
 const nearEnd = ref(false);
 let pageObserver: IntersectionObserver | undefined;
-const pendingRename = ref<{ tag: Tag; title: string } | null>(null);
-const renameSaving = ref(false);
-const renameError = ref('');
+type TagAction =
+    | { action: 'rename'; tag: Tag; title: string }
+    | { action: 'delete'; tag: Tag };
+const pendingTagAction = ref<TagAction | null>(null);
+const tagSaving = ref(false);
+const tagError = ref('');
 const selectedNames = computed(() =>
     tags.value
         .filter((tag) => selectedTags.value.includes(tag.id))
@@ -121,39 +124,65 @@ function outsideSort(event: PointerEvent) {
     }
 }
 function requestRename(tag: Tag, title: string) {
-    pendingRename.value = { tag, title };
-    renameError.value = '';
+    pendingTagAction.value = { action: 'rename', tag, title };
+    tagError.value = '';
 }
-function closeRename() {
-    const id = pendingRename.value?.tag.id;
-    pendingRename.value = null;
-    void nextTick(() =>
-        document
-            .querySelector<HTMLButtonElement>(`[data-tag-id="${id}"]`)
-            ?.focus(),
-    );
+function requestDelete(tag: Tag) {
+    pendingTagAction.value = { action: 'delete', tag };
+    tagError.value = '';
 }
-async function saveRename() {
-    if (!pendingRename.value || renameSaving.value) {
+function closeTagAction() {
+    const id = pendingTagAction.value?.tag.id;
+    pendingTagAction.value = null;
+    void nextTick(() => {
+        const target =
+            document.querySelector<HTMLButtonElement>(
+                `[data-tag-id="${id}"]`,
+            ) ??
+            document.querySelector<HTMLButtonElement>('.tag-button') ??
+            searchInput.value;
+        target?.focus({ preventScroll: true });
+    });
+}
+async function confirmTagAction() {
+    if (!pendingTagAction.value || tagSaving.value) {
         return;
     }
 
-    renameSaving.value = true;
-    renameError.value = '';
+    tagSaving.value = true;
+    tagError.value = '';
 
     try {
-        const { tag, title } = pendingRename.value;
-        const saved = await galleryRequest<Tag>(`/tags/${tag.id}`, {
-            method: 'PUT',
-            body: JSON.stringify({ title }),
-        });
-        tag.title = saved.title;
-        closeRename();
+        const operation = pendingTagAction.value;
+        const { tag } = operation;
+
+        if (operation.action === 'rename') {
+            const saved = await galleryRequest<Tag>(`/tags/${tag.id}`, {
+                method: 'PUT',
+                body: JSON.stringify({ title: operation.title }),
+            });
+            tag.title = saved.title;
+        } else {
+            await galleryRequest(`/tags/${tag.id}`, { method: 'DELETE' });
+            tags.value = tags.value.filter((item) => item.id !== tag.id);
+
+            if (selectedTags.value.includes(tag.id)) {
+                selectedTags.value = selectedTags.value.filter(
+                    (id) => id !== tag.id,
+                );
+            }
+        }
+
+        closeTagAction();
     } catch (reason) {
-        renameError.value =
-            reason instanceof Error ? reason.message : 'Unable to rename tag.';
+        tagError.value =
+            reason instanceof Error
+                ? reason.message === 'validation.unique'
+                    ? 'A tag with this name already exists.'
+                    : reason.message
+                : 'Unable to update tag.';
     } finally {
-        renameSaving.value = false;
+        tagSaving.value = false;
     }
 }
 function moveUp() {
@@ -241,10 +270,12 @@ onBeforeUnmount(() => {
                         v-for="tag in visibleTags"
                         :key="tag.id"
                         :tag="tag"
+                        manageable
                         :selected="selectedTags.includes(tag.id)"
-                        :disabled="renameSaving"
+                        :disabled="tagSaving"
                         @toggle="toggleTag(tag.id)"
                         @rename="requestRename(tag, $event)"
+                        @delete="requestDelete(tag)"
                     />
                     <button
                         v-if="tags.length > 16"
@@ -402,12 +433,14 @@ onBeforeUnmount(() => {
                 <GalleryIcon name="up" />Move up
             </button>
         </footer>
-        <ConfirmRename
-            v-if="pendingRename"
-            :saving="renameSaving"
-            :error="renameError"
-            @cancel="closeRename"
-            @save="saveRename"
+        <ConfirmTagAction
+            v-if="pendingTagAction"
+            :action="pendingTagAction.action"
+            :tag-title="pendingTagAction.tag.title"
+            :saving="tagSaving"
+            :error="tagError"
+            @cancel="closeTagAction"
+            @confirm="confirmTagAction"
         />
         <ImageViewer
             v-if="activeImage"

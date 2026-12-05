@@ -1,19 +1,21 @@
 <script setup lang="ts">
 import { nextTick, ref } from 'vue';
 import type { Tag } from '@/types/gallery';
+import GalleryIcon from './GalleryIcon.vue';
 
 const props = defineProps<{
     tag: Tag;
     selected: boolean;
     disabled?: boolean;
+    manageable?: boolean;
 }>();
-const emit = defineEmits<{ toggle: []; rename: [title: string] }>();
+const emit = defineEmits<{ toggle: []; rename: [title: string]; delete: [] }>();
 const editing = ref(false);
 const draft = ref('');
 const input = ref<HTMLInputElement | null>(null);
 
 async function startEditing() {
-    if (props.disabled) {
+    if (!props.manageable || props.disabled) {
         return;
     }
 
@@ -22,6 +24,21 @@ async function startEditing() {
     await nextTick();
     input.value?.focus();
     input.value?.select();
+}
+function onContextMenu(event: MouseEvent) {
+    if (props.manageable) {
+        event.preventDefault();
+        void startEditing();
+    }
+}
+function onKeydown(event: KeyboardEvent) {
+    if (
+        props.manageable &&
+        (event.key === 'F2' || (event.shiftKey && event.key === 'F10'))
+    ) {
+        event.preventDefault();
+        void startEditing();
+    }
 }
 function finishEditing() {
     if (!editing.value) {
@@ -37,31 +54,53 @@ function finishEditing() {
 }
 </script>
 <template>
-    <input
-        v-if="editing"
-        ref="input"
-        v-model="draft"
-        class="ui-pill tag-input"
-        :style="{ width: `${Math.min(32, Math.max(3, draft.length)) + 4}ch` }"
-        aria-label="Rename tag"
-        @keydown.enter.prevent="finishEditing"
-        @keydown.esc.prevent="editing = false"
-        @blur="finishEditing"
-    />
-    <button
-        v-else
-        type="button"
-        class="ui-pill tag-button"
-        :class="{ 'is-selected': selected }"
-        :aria-pressed="selected"
-        :data-tag-id="tag.id"
-        :disabled="disabled"
-        :title="`${tag.title} · Right-click or press F2 to rename`"
-        @click="emit('toggle')"
-        @contextmenu.prevent="startEditing"
-        @keydown.f2.prevent="startEditing"
-        @keydown.shift.f10.prevent="startEditing"
+    <span
+        class="gallery-tag"
+        :class="{ 'gallery-tag--manageable': manageable }"
     >
-        {{ tag.title }}
-    </button>
+        <input
+            v-if="editing"
+            ref="input"
+            v-model="draft"
+            class="ui-pill tag-input"
+            :style="{
+                width: `${Math.min(32, Math.max(3, draft.length)) + 4}ch`,
+            }"
+            aria-label="Rename tag"
+            @keydown.enter.prevent="finishEditing"
+            @keydown.esc.prevent="editing = false"
+            @blur="finishEditing"
+        />
+        <template v-else>
+            <button
+                type="button"
+                class="ui-pill tag-button"
+                :class="{ 'is-selected': selected }"
+                :aria-pressed="selected"
+                :data-tag-id="tag.id"
+                :disabled="disabled"
+                :title="
+                    manageable
+                        ? `${tag.title} · Right-click or press F2 to rename`
+                        : tag.title
+                "
+                @click="emit('toggle')"
+                @contextmenu="onContextMenu"
+                @keydown="onKeydown"
+            >
+                <span class="tag-title">{{ tag.title }}</span>
+            </button>
+            <button
+                v-if="manageable"
+                type="button"
+                class="tag-delete"
+                :disabled="disabled"
+                :aria-label="`Delete tag ${tag.title}`"
+                :title="`Delete tag ${tag.title}`"
+                @click.stop="emit('delete')"
+            >
+                <GalleryIcon name="close" />
+            </button>
+        </template>
+    </span>
 </template>

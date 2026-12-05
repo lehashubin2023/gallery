@@ -207,6 +207,63 @@ svg {
     gap: 8px;
     min-width: 0;
 }
+.gallery-tag {
+    position: relative;
+    display: inline-flex;
+    min-width: 0;
+    max-width: 100%;
+}
+.tag-title {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: transform 0.15s;
+}
+.tag-delete {
+    position: absolute;
+    top: 50%;
+    right: 3px;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ui-text);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-50%);
+    transition:
+        opacity 0.15s,
+        background 0.15s;
+}
+.tag-delete svg {
+    width: 15px;
+    height: 15px;
+}
+.tag-delete:hover {
+    color: #424240;
+    background: rgb(0 0 0 / 7%);
+}
+.gallery-tag:hover .tag-delete,
+.gallery-tag:focus-within .tag-delete {
+    opacity: 1;
+    pointer-events: auto;
+}
+.gallery-tag--manageable:hover .tag-title,
+.gallery-tag--manageable:focus-within .tag-title {
+    transform: translateX(-8px);
+}
+@media (hover: none) {
+    .tag-delete {
+        opacity: 1;
+        pointer-events: auto;
+    }
+    .gallery-tag--manageable .tag-title {
+        transform: translateX(-8px);
+    }
+}
 .tag-button {
     padding-inline: 23px;
     max-width: 100%;
@@ -434,6 +491,23 @@ body:has(.ui-dialog[open]) {
     font-weight: 400;
     text-align: center;
     letter-spacing: -0.045em;
+}
+.confirm-dialog--delete h2 {
+    margin-bottom: 20px;
+}
+.confirm-tag-name {
+    margin: 0 0 12px;
+    max-height: 84px;
+    overflow: auto;
+    font-size: 22px;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+.confirm-tag-note {
+    margin: 0 0 40px;
+    color: var(--ui-text);
+    font-size: 16px;
+    text-align: center;
 }
 .dialog-close {
     position: absolute;
