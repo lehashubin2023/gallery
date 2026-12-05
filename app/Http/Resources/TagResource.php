@@ -16,7 +16,7 @@ class TagResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'tags' => $this->name,
+            'title' => $this->title,
         ];
     }
 }
