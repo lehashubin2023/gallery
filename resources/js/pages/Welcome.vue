@@ -318,6 +318,7 @@ onBeforeUnmount(() => {
                 </div>
             </div>
             <button
+                v-if="tags.length"
                 type="button"
                 class="ui-pill show-all"
                 :class="{ 'is-selected': unfiltered }"
@@ -369,7 +370,7 @@ onBeforeUnmount(() => {
                     }}
                 </p>
                 <button
-                    v-if="!unfiltered"
+                    v-if="tags.length && !unfiltered"
                     type="button"
                     class="ui-pill"
                     @click="showAll"
@@ -392,7 +393,12 @@ onBeforeUnmount(() => {
             <h2 v-else-if="images.length && !busy && !error">
                 That’s all I’ve got.
             </h2>
-            <button type="button" class="ui-pill move-up" @click="moveUp">
+            <button
+                v-if="images.length"
+                type="button"
+                class="ui-pill move-up"
+                @click="moveUp"
+            >
                 <GalleryIcon name="up" />Move up
             </button>
         </footer>
