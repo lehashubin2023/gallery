@@ -29,21 +29,6 @@ services:
     networks:
       - gallery
 
-  mysql:
-    image: mysql:8.4
-    environment:
-      MYSQL_DATABASE: ${DB_DATABASE:-gallery}
-      MYSQL_USER: ${DB_USERNAME:-gallery}
-      MYSQL_PASSWORD: ${DB_PASSWORD:-password}
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-password}
-    command: ["mysqld", "--sql-mode=STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION"]
-    ports:
-      - "${DB_PORT:-3306}:3306"
-    volumes:
-      - mysql_data:/var/lib/mysql
-    networks:
-      - gallery
-
   redis:
     image: redis:7-alpine
     command: ["redis-server", "--appendonly", "yes"]
