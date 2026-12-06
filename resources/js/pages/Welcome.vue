@@ -12,11 +12,11 @@ import ConfirmTagAction from '@/components/gallery/ConfirmTagAction.vue';
 import GalleryIcon from '@/components/gallery/GalleryIcon.vue';
 import GalleryTag from '@/components/gallery/GalleryTag.vue';
 import ImageGrid from '@/components/gallery/ImageGrid.vue';
-import ImageViewer from '@/components/gallery/ImageViewer.vue';
+import PinViewer from '@/components/gallery/PinViewer.vue';
 import { useGallery } from '@/composables/useGallery';
 import { galleryRequest } from '@/lib/gallery-api';
 import type {
-    GalleryImage,
+    GalleryPin,
     GalleryProps,
     SortDirection,
     Tag,
@@ -24,7 +24,7 @@ import type {
 
 const props = defineProps<GalleryProps>();
 const {
-    images,
+    pins,
     search,
     selectedTags,
     sort,
@@ -45,7 +45,7 @@ const sortOpen = ref(false);
 const sortControl = ref<HTMLElement | null>(null);
 const sortTrigger = ref<HTMLButtonElement | null>(null);
 const searchInput = ref<HTMLInputElement | null>(null);
-const activeImage = ref<GalleryImage | null>(null);
+const activePin = ref<GalleryPin | null>(null);
 const sentinel = ref<HTMLElement | null>(null);
 const nearEnd = ref(false);
 let pageObserver: IntersectionObserver | undefined;
@@ -375,7 +375,7 @@ onBeforeUnmount(() => {
                     <GalleryIcon name="plus" />Create new
                 </button>
             </div>
-            <ImageGrid :images="images" @open="activeImage = $event" />
+            <ImageGrid :pins="pins" @open="activePin = $event" />
             <div v-if="busy" class="gallery-state" role="status">
                 <span class="loading-dot"></span>Loading images…
             </div>
@@ -385,7 +385,7 @@ onBeforeUnmount(() => {
                     Try again
                 </button>
             </div>
-            <div v-else-if="!images.length" class="gallery-empty">
+            <div v-else-if="!pins.length" class="gallery-empty">
                 <h2>
                     {{
                         unfiltered
@@ -413,7 +413,7 @@ onBeforeUnmount(() => {
         <div ref="sentinel" class="gallery-sentinel" aria-hidden="true"></div>
         <footer class="gallery-footer">
             <button
-                v-if="hasMore && !error && images.length"
+                v-if="hasMore && !error && pins.length"
                 type="button"
                 class="ui-pill load-more"
                 :disabled="busy"
@@ -421,11 +421,11 @@ onBeforeUnmount(() => {
             >
                 {{ busy ? 'Loading…' : 'Show more' }}
             </button>
-            <h2 v-else-if="images.length && !busy && !error">
+            <h2 v-else-if="pins.length && !busy && !error">
                 That’s all I’ve got.
             </h2>
             <button
-                v-if="images.length"
+                v-if="pins.length"
                 type="button"
                 class="ui-pill move-up"
                 @click="moveUp"
@@ -442,15 +442,13 @@ onBeforeUnmount(() => {
             @cancel="closeTagAction"
             @confirm="confirmTagAction"
         />
-        <ImageViewer
-            v-if="activeImage"
-            :key="activeImage.id"
-            :image="activeImage"
-            :tags="tags"
-            @close="activeImage = null"
-            @deleted="
-                (id) => (images = images.filter((image) => image.id !== id))
-            "
+        <PinViewer
+            v-if="activePin"
+            :key="activePin.id"
+            :pin="activePin"
+            @saved="load(true)"
+            @close="activePin = null"
+            @deleted="(id) => (pins = pins.filter((pin) => pin.id !== id))"
         />
     </main>
 </template>

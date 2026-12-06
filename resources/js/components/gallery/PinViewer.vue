@@ -1,40 +1,41 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { galleryRequest } from '@/lib/gallery-api';
-import type { GalleryImage, ImageDetails, Tag } from '@/types/gallery';
+import type { GalleryPin, PinDetails, PinResponse, Tag } from '@/types/gallery';
 import GalleryIcon from './GalleryIcon.vue';
 
-const props = defineProps<{ image: GalleryImage; tags: Tag[] }>();
-const emit = defineEmits<{ close: []; deleted: [id: number] }>();
+const props = defineProps<{ pin: GalleryPin }>();
+const emit = defineEmits<{ close: []; deleted: [id: number]; saved: [] }>();
 const dialog = ref<HTMLDialogElement | null>(null);
-const info = ref<ImageDetails | null>(null);
-const list = ref<ImageDetails[]>([]);
+const info = ref<PinDetails | null>(null);
+const list = computed(() => info.value?.images ?? []);
+const tags = ref<Tag[]>([]);
 const slide = ref(0);
 const loading = ref(true);
 const saving = ref(false);
 const error = ref('');
 const editing = ref(false);
 const confirmingDelete = ref(false);
-const description = ref('');
+const title = ref('');
+const date = ref('');
 const tagIds = ref<number[]>([]);
 const request = new AbortController();
 const currentUrl = computed(
-    () =>
-        list.value[slide.value]?.url ??
-        list.value[slide.value]?.minified_url ??
-        props.image.minified_url,
+    () => list.value[slide.value]?.minified_url ?? props.pin.minified_url,
 );
 
 onMounted(async () => {
     dialog.value?.showModal();
 
     try {
-        const data = await galleryRequest<{
-            info: ImageDetails;
-            list: ImageDetails[];
-        }>(`/images/${props.image.id}`, { signal: request.signal });
-        info.value = data.info;
-        list.value = data.list;
+        const data = await galleryRequest<PinResponse>(
+            `/pins/${props.pin.id}`,
+            {
+                signal: request.signal,
+            },
+        );
+        info.value = data.pin;
+        tags.value = data.tags;
     } catch (reason) {
         if (!request.signal.aborted) {
             error.value =
@@ -49,17 +50,15 @@ onMounted(async () => {
 onBeforeUnmount(() => request.abort());
 
 const canEdit = computed(
-    () =>
-        info.value &&
-        'description' in info.value &&
-        Array.isArray(info.value.tags),
+    () => info.value && 'title' in info.value && Array.isArray(info.value.tags),
 );
 function startEdit() {
     if (!canEdit.value) {
         return;
     }
 
-    description.value = info.value?.description ?? '';
+    title.value = info.value?.title ?? '';
+    date.value = info.value?.date ?? '';
     tagIds.value = info.value?.tags?.map((tag) => tag.id) ?? [];
     editing.value = true;
 }
@@ -68,25 +67,28 @@ async function save() {
     error.value = '';
 
     try {
-        await galleryRequest(`/images/${props.image.id}`, {
+        await galleryRequest(`/pins/${props.pin.id}`, {
             method: 'PUT',
             body: JSON.stringify({
-                description: description.value,
+                title: title.value,
+                date: date.value,
                 tags: tagIds.value,
             }),
         });
 
         if (info.value) {
-            info.value.description = description.value;
-            info.value.tags = props.tags.filter((tag) =>
+            info.value.title = title.value;
+            info.value.date = date.value;
+            info.value.tags = tags.value.filter((tag) =>
                 tagIds.value.includes(tag.id),
             );
         }
 
         editing.value = false;
+        emit('saved');
     } catch (reason) {
         error.value =
-            reason instanceof Error ? reason.message : 'Unable to save image.';
+            reason instanceof Error ? reason.message : 'Unable to save pin.';
     } finally {
         saving.value = false;
     }
@@ -96,16 +98,30 @@ async function remove() {
     error.value = '';
 
     try {
-        await galleryRequest(`/images/${props.image.id}`, { method: 'DELETE' });
-        emit('deleted', props.image.id);
+        await galleryRequest(`/pins/${props.pin.id}`, { method: 'DELETE' });
+        emit('deleted', props.pin.id);
         emit('close');
     } catch (reason) {
         error.value =
-            reason instanceof Error
-                ? reason.message
-                : 'Unable to delete image.';
+            reason instanceof Error ? reason.message : 'Unable to delete pin.';
     } finally {
         saving.value = false;
+    }
+}
+function onBackdropClick(event: MouseEvent) {
+    if (saving.value || event.target !== dialog.value || !dialog.value) {
+        return;
+    }
+
+    const bounds = dialog.value.getBoundingClientRect();
+
+    if (
+        event.clientX < bounds.left ||
+        event.clientX > bounds.right ||
+        event.clientY < bounds.top ||
+        event.clientY > bounds.bottom
+    ) {
+        emit('close');
     }
 }
 function step(direction: number) {
@@ -121,7 +137,7 @@ function step(direction: number) {
         class="ui-dialog image-dialog"
         aria-label="Image preview"
         @cancel.prevent="!saving && emit('close')"
-        @click="(event) => event.target === dialog && !saving && emit('close')"
+        @click="onBackdropClick"
         @keydown.left="step(-1)"
         @keydown.right="step(1)"
     >
@@ -138,7 +154,7 @@ function step(direction: number) {
         <img
             class="preview-image"
             :src="currentUrl"
-            :alt="info?.description ?? 'Image preview'"
+            :alt="info?.title || 'Image preview'"
         />
         <div v-if="list.length > 1" class="preview-navigation">
             <button
@@ -163,13 +179,22 @@ function step(direction: number) {
         <p v-if="error" class="form-error" role="alert">{{ error }}</p>
         <template v-if="info">
             <form v-if="editing" class="preview-form" @submit.prevent="save">
-                <label for="image-description">Description</label>
+                <label for="pin-title">Title</label>
                 <textarea
-                    id="image-description"
-                    v-model="description"
+                    id="pin-title"
+                    v-model="title"
                     rows="3"
+                    maxlength="5000"
                     :disabled="saving"
                 ></textarea>
+                <label for="pin-date">Date</label>
+                <input
+                    id="pin-date"
+                    v-model="date"
+                    type="date"
+                    required
+                    :disabled="saving"
+                />
                 <fieldset :disabled="saving">
                     <legend>Tags</legend>
                     <label
@@ -202,8 +227,11 @@ function step(direction: number) {
                 </div>
             </form>
             <template v-else>
-                <p v-if="info.description" class="preview-description">
-                    {{ info.description }}
+                <p v-if="info.title" class="preview-description">
+                    {{ info.title }}
+                </p>
+                <p class="preview-date">
+                    <time :datetime="info.date">{{ info.date }}</time>
                 </p>
                 <div class="preview-tags">
                     <span v-for="tag in info.tags" :key="tag.id"
@@ -215,8 +243,8 @@ function step(direction: number) {
                 </div>
                 <div v-if="confirmingDelete" class="preview-delete">
                     <p>
-                        Delete this image{{
-                            list.length > 1 ? ' and its group' : ''
+                        Delete this pin{{
+                            list.length > 1 ? ' and all its images' : ''
                         }}?
                     </p>
                     <div class="dialog-actions">

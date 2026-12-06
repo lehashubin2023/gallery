@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import { imageRatio, masonryLayout } from '@/lib/gallery-layout';
-import type { GalleryImage } from '@/types/gallery';
+import type { GalleryPin } from '@/types/gallery';
 
-const props = defineProps<{ images: GalleryImage[] }>();
-const emit = defineEmits<{ open: [image: GalleryImage] }>();
+const props = defineProps<{ pins: GalleryPin[] }>();
+const emit = defineEmits<{ open: [image: GalleryPin] }>();
 const grid = ref<HTMLElement | null>(null);
 const width = ref(0);
 const columns = ref(4);
@@ -14,14 +14,14 @@ const failed = reactive<Record<string, boolean>>({});
 let observer: ResizeObserver | undefined;
 const layout = computed(() =>
     masonryLayout(
-        props.images.map((image) => ratios[image.minified_url] ?? 1),
+        props.pins.map((image) => ratios[image.minified_url] ?? 1),
         width.value,
         columns.value,
         gap.value,
     ),
 );
 
-function loaded(image: GalleryImage, event: Event) {
+function loaded(image: GalleryPin, event: Event) {
     const target = event.target as HTMLImageElement;
     ratios[image.minified_url] = imageRatio(
         target.naturalWidth,
@@ -52,7 +52,7 @@ onBeforeUnmount(() => observer?.disconnect());
         :style="width ? { height: `${layout.height}px` } : {}"
     >
         <button
-            v-for="(image, index) in images"
+            v-for="(image, index) in pins"
             :key="image.id"
             type="button"
             class="image-card"

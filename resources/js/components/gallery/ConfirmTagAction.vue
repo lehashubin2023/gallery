@@ -62,7 +62,7 @@ function onBackdropClick(event: MouseEvent) {
         <div v-if="action === 'delete'" id="tag-delete-description">
             <p class="confirm-tag-name">“{{ tagTitle }}”</p>
             <p class="confirm-tag-note">
-                The tag will be removed from all images.
+                The tag will be removed from all pins.
             </p>
         </div>
         <p v-if="error" class="form-error" role="alert">{{ error }}</p>

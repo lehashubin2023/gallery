@@ -1,15 +1,15 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { galleryRequest } from '@/lib/gallery-api';
-import type { GalleryProps, ImagePage, SortDirection } from '@/types/gallery';
+import type { GalleryProps, PinPage, SortDirection } from '@/types/gallery';
 
 export function useGallery(props: GalleryProps) {
-    const images = ref([...props.images]);
-    const search = ref(props.search_query ?? '');
-    const selectedTags = ref((props.selected_tags ?? []).map(Number));
-    const sort = ref<SortDirection>(props.sort_by ?? 'desc');
+    const pins = ref([...props.pins]);
+    const search = ref(props.filters.search_query ?? '');
+    const selectedTags = ref((props.filters.tags ?? []).map(Number));
+    const sort = ref<SortDirection>(props.filters.sort_by ?? 'desc');
     const last = ref(props.last);
     // The API exposes a cursor, but no has_more flag. An empty next page ends the list.
-    const hasMore = ref(props.images.length > 0 && props.last !== null);
+    const hasMore = ref(props.pins.length > 0 && props.last !== null);
     const loading = ref(false);
     const pending = ref(false);
     const error = ref('');
@@ -55,7 +55,7 @@ export function useGallery(props: GalleryProps) {
         }
 
         try {
-            const data = await galleryRequest<ImagePage>('/images?' + query, {
+            const data = await galleryRequest<PinPage>('/images?' + query, {
                 signal: request.signal,
             });
 
@@ -64,12 +64,10 @@ export function useGallery(props: GalleryProps) {
             }
 
             const existing = new Set(
-                reset ? [] : images.value.map((image) => image.id),
+                reset ? [] : pins.value.map((pin) => pin.id),
             );
-            const incoming = data.images.filter(
-                (image) => !existing.has(image.id),
-            );
-            images.value = reset ? incoming : [...images.value, ...incoming];
+            const incoming = data.pins.filter((pin) => !existing.has(pin.id));
+            pins.value = reset ? incoming : [...pins.value, ...incoming];
             hasMore.value =
                 incoming.length > 0 &&
                 data.last !== null &&
@@ -80,7 +78,7 @@ export function useGallery(props: GalleryProps) {
                 error.value =
                     reason instanceof Error
                         ? reason.message
-                        : 'Unable to load images.';
+                        : 'Unable to load pins.';
             }
         } finally {
             if (controller === request) {
@@ -96,7 +94,7 @@ export function useGallery(props: GalleryProps) {
         pending.value = true;
         error.value = '';
         // Clear stale results so a new heading never describes the previous selection.
-        images.value = [];
+        pins.value = [];
         last.value = null;
         timer = setTimeout(() => void load(true), delay);
     }
@@ -121,7 +119,7 @@ export function useGallery(props: GalleryProps) {
     });
 
     return {
-        images,
+        pins,
         search,
         selectedTags,
         sort,

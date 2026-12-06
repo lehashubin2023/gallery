@@ -552,7 +552,8 @@ body:has(.ui-dialog[open]) {
     margin-block: 20px;
 }
 .preview-status,
-.preview-description {
+.preview-description,
+.preview-date {
     margin: 20px 0;
     text-align: center;
     white-space: pre-wrap;
@@ -569,7 +570,8 @@ body:has(.ui-dialog[open]) {
 .preview-form {
     margin-top: 24px;
 }
-.preview-form textarea {
+.preview-form textarea,
+.preview-form input[type='date'] {
     width: 100%;
     padding: 12px;
     margin-block: 8px 20px;
