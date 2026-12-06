@@ -13,6 +13,8 @@ return new class extends Migration
     {
         Schema::create('images', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('pin_id')->constrained()->restrictOnDelete();
+
             $table->string('name');
             $table->tinyInteger('is_minified')
                 ->default(0)
@@ -20,19 +22,11 @@ return new class extends Migration
             $table->tinyInteger('is_copied_to_reserve_storage')
                 ->default(0)
                 ->unsigned();
-            $table->tinyInteger('is_main')
-                ->default(0)
+            $table->tinyInteger('position')
+                ->default(1)
                 ->unsigned();
-            $table->integer('group')
-                ->nullable()
-                ->unsigned();
-            $table->text('description')
-                ->nullable();
-            // $table->text('meta_description')
-            //     ->nullable();
-            $table->timestamps();
 
-            $table->index('group');
+            $table->unique(['pin_id', 'position']);
         });
     }
 

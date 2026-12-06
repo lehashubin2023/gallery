@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\Image;
+use App\Models\Pin;
 use App\Models\Tag;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -13,8 +13,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('image_tags', function (Blueprint $table) {
-            $table->foreignIdFor(Image::class)
+        Schema::create('pin_tags', function (Blueprint $table) {
+            $table->foreignIdFor(Pin::class)
                 ->constrained()
                 ->onDelete('cascade')
                 ->onUpdate('cascade');
@@ -23,7 +23,7 @@ return new class extends Migration
                 ->onDelete('cascade')
                 ->onUpdate('cascade');
 
-            $table->unique(['image_id', 'tag_id']);
+            $table->unique(['pin_id', 'tag_id']);
         });
     }
 
@@ -32,6 +32,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('image_tags');
+        Schema::dropIfExists('pin_tags');
     }
 };

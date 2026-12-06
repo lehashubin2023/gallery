@@ -45,18 +45,19 @@ class TagTest extends TestCase
     {
         $tag = Tag::factory()->create();
         $otherTag = Tag::factory()->create();
-        $imageId = DB::table('images')->insertGetId(['name' => 'tag-deletion-test.jpg']);
-        DB::table('image_tags')->insert([
-            ['image_id' => $imageId, 'tag_id' => $tag->id],
-            ['image_id' => $imageId, 'tag_id' => $otherTag->id],
+        $pinId = DB::table('pins')->insertGetId(['date' => '2026-12-06']);
+        $imageId = DB::table('images')->insertGetId(['pin_id' => $pinId, 'name' => 'tag-deletion-test.jpg']);
+        DB::table('pin_tags')->insert([
+            ['pin_id' => $pinId, 'tag_id' => $tag->id],
+            ['pin_id' => $pinId, 'tag_id' => $otherTag->id],
         ]);
 
         $this->deleteJson(route('tags.delete', $tag))->assertCreated();
 
         $this->assertDatabaseMissing('tags', ['id' => $tag->id]);
-        $this->assertDatabaseMissing('image_tags', ['tag_id' => $tag->id]);
+        $this->assertDatabaseMissing('pin_tags', ['tag_id' => $tag->id]);
         $this->assertDatabaseHas('images', ['id' => $imageId]);
         $this->assertDatabaseHas('tags', ['id' => $otherTag->id]);
-        $this->assertDatabaseHas('image_tags', ['image_id' => $imageId, 'tag_id' => $otherTag->id]);
+        $this->assertDatabaseHas('pin_tags', ['pin_id' => $pinId, 'tag_id' => $otherTag->id]);
     }
 }

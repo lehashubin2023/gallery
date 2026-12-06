@@ -4,27 +4,14 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
-use Laravel\Scout\Searchable;
 
 class Image extends Model
 {
-    use Searchable;
-
     const MINIFIED_DIR = '/minified';
 
-    /**
-     * Get the indexable data array for the model.
-     *
-     * @return array
-     */
-    public function toSearchableArray()
-    {
-        return [
-            'id' => $this->getKey(),
-            'description' => $this->description
-        ];
-    }
+    public $timestamps = false;
 
     /**
      * Get the attributes that should be cast.
@@ -34,61 +21,73 @@ class Image extends Model
     protected function casts(): array
     {
         return [
-            'group' => 'int',
+            'pin_id' => 'integer',
+            'position' => 'integer',
             'is_minified' => 'boolean',
-            'is_main' => 'boolean',
+            'is_copied_to_reserve_storage' => 'boolean',
         ];
     }
 
-    protected $fillable = ['name', 'is_minified', 'is_copied_to_reserve_storage', 'is_main', 'group', 'description', 'meta_description'];
+    protected $fillable = ['pin_id', 'name', 'is_minified', 'is_copied_to_reserve_storage', 'position'];
 
-    public function tags()
+    /** @return BelongsTo<Pin, $this> */
+    public function pin(): BelongsTo
     {
-        return $this->belongsToMany(Tag::class, 'image_tags');
+        return $this->belongsTo(Pin::class);
     }
 
     /**
      * Get full image path
+     *
+     * @return Attribute<string, never>
      */
     protected function fullPath(): Attribute
     {
         return Attribute::make(
-            get: fn () => Storage::path($this->name),
+            get: fn () => Storage::disk('public')->path($this->name),
         );
     }
 
     /**
      * Get full minified image path
+     *
+     * @return Attribute<string, never>
      */
     protected function fullMinifiedPath(): Attribute
     {
         return Attribute::make(
-            get: fn () => Storage::path(self::MINIFIED_DIR.'/'.$this->minified_name),
+            get: fn () => Storage::disk('public')->path(self::MINIFIED_DIR.'/'.$this->minified_name),
         );
     }
 
     /**
      * Get full image url
+     *
+     * @return Attribute<string, never>
      */
     protected function url(): Attribute
     {
         return Attribute::make(
-            get: fn () => Storage::url($this->name),
+            get: fn () => Storage::disk('public')->url($this->name),
         );
     }
 
     /**
      * Get full minified image url
+     *
+     * @return Attribute<string, never>
      */
     protected function minifiedUrl(): Attribute
     {
         return Attribute::make(
-            get: fn () => Storage::url(self::MINIFIED_DIR.'/'.$this->minified_name),
+            get: fn () => Storage::disk('public')->url(self::MINIFIED_DIR.'/'.$this->minified_name),
         );
     }
 
     /**
      * Get name of minified image
+     *
+     * @return Attribute<string, never>
      */
     protected function minifiedName(): Attribute
     {

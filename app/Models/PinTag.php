@@ -4,6 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class ImageTag extends Model
+class PinTag extends Model
 {
 }
