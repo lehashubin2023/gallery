@@ -4,7 +4,7 @@ namespace Tests\Feature;
 
 use App\Actions\DeletePin;
 use App\Actions\StoreImage;
-use App\Actions\StoreImagesAsGroup;
+use App\Actions\StoreImages;
 use App\Jobs\CopyImageToReserveStorage;
 use App\Jobs\DeleteImageFiles;
 use App\Jobs\MinifyImage;
@@ -87,7 +87,7 @@ class PinStorageTest extends TestCase
         $mock->shouldReceive('exec')->once()->ordered()->andReturnUsing(fn ($file, $pin, $position) => $storeImage->exec($file, $pin, $position));
         $mock->shouldReceive('exec')->once()->ordered()->andThrow(new RuntimeException('Upload failed'));
         try {
-            app(StoreImagesAsGroup::class)->exec([UploadedFile::fake()->image('one.jpg'), UploadedFile::fake()->image('two.jpg')]);
+            app(StoreImages::class)->exec([UploadedFile::fake()->image('one.jpg'), UploadedFile::fake()->image('two.jpg')]);
             $this->fail('The failed upload must throw.');
         } catch (RuntimeException $exception) {
             $this->assertSame('Upload failed', $exception->getMessage());

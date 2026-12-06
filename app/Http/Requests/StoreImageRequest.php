@@ -23,9 +23,12 @@ class StoreImageRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'images' => 'required|array|min:1|max:20',
+            'title' => 'sometimes|nullable|string|max:5000',
+            'date' => 'sometimes|required|date_format:Y-m-d',
+            'tags' => 'sometimes|array|max:100',
+            'tags.*' => 'integer|distinct|exists:tags,id',
+            'images' => 'required|array|min:1|max:10',
             'images.*' => 'image|max:20480',
-            'save_as_group' => 'required|boolean',
         ];
     }
 }
