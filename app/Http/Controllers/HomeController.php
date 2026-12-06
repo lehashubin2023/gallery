@@ -2,38 +2,37 @@
 
 namespace App\Http\Controllers;
 
-use App\Actions\GetIndexImages;
+use App\Actions\GetIndexPins;
 use App\Http\Requests\IndexRequest;
-use App\Http\Resources\ImageIndexResource;
+use App\Http\Resources\PinIndexResource;
 use App\Http\Resources\TagResource;
 use App\Models\Tag;
+use Inertia\Response;
 
 class HomeController extends Controller
 {
     const PER_PAGE = 12;
 
-    public function index(IndexRequest $request, GetIndexImages $getIndexImages)
+    public function index(IndexRequest $request, GetIndexPins $getPins): Response
     {
         $filters = $request->validated();
-        $images = $getIndexImages->exec($filters, self::PER_PAGE);
+        $pins = $getPins->exec($filters, self::PER_PAGE);
 
         return inertia('Welcome', [
-            'images' => ImageIndexResource::collection($images)->resolve(),
+            'pins' => PinIndexResource::collection($pins)->resolve(),
             'tags' => TagResource::collection(Tag::get())->resolve(),
-            'last' => $images->last()?->id,
-            'selected_tags' => $filters['tags'] ?? [],
-            'search_query' => $filters['search_query'] ?? '',
-            'sort_by' => $filters['sort_by'] ?? 'desc',
+            'filters' => $filters,
+            'last' => $pins->last()?->id,
         ]);
     }
 
-    public function getNext(IndexRequest $request, GetIndexImages $getIndexImages)
+    public function getNext(IndexRequest $request, GetIndexPins $getPins): \Illuminate\Http\Response
     {
-        $images = $getIndexImages->exec($request->validated(), self::PER_PAGE);
+        $pins = $getPins->exec($request->validated(), self::PER_PAGE);
 
         return response([
-            'images' => ImageIndexResource::collection($images)->resolve(),
-            'last' => $images->last()?->id,
+            'pins' => PinIndexResource::collection($pins)->resolve(),
+            'last' => $pins->last()?->id,
         ]);
     }
 }
