@@ -30,6 +30,8 @@ class Image extends Model
 
     protected $fillable = ['pin_id', 'name', 'is_minified', 'is_copied_to_reserve_storage', 'position'];
 
+    protected $appends = ['full_path', 'full_minified_path', 'url', 'minified_url', 'minified_name'];
+
     /** @return BelongsTo<Pin, $this> */
     public function pin(): BelongsTo
     {

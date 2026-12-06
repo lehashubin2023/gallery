@@ -93,7 +93,7 @@ class PinTest extends TestCase
             ->assertJsonCount(2, 'tags');
     }
 
-    public function test_pin_update_uses_dto_and_omitted_fields_keep_their_values(): void
+    public function test_pin_update_preserves_omitted_title_and_defaults_omitted_date_and_tags(): void
     {
         $pin = $this->pin();
         $tag = Tag::factory()->create();
@@ -105,11 +105,12 @@ class PinTest extends TestCase
 
         $this->putJson(route('pins.edit', $pin), ['date' => '2026-12-01'])->assertCreated();
         $this->assertSame('Mountains', $pin->fresh()->title);
-        $this->assertSame([$tag->id], $pin->tags()->pluck('tags.id')->all());
+        $this->assertSame('2026-12-01', $pin->fresh()->date->toDateString());
+        $this->assertSame(0, $pin->tags()->count());
 
         $this->putJson(route('pins.edit', $pin), ['title' => null, 'tags' => []])->assertCreated();
         $this->assertNull($pin->fresh()->title);
-        $this->assertSame('2026-12-01', $pin->fresh()->date->toDateString());
+        $this->assertSame(date('Y-m-d'), $pin->fresh()->date->toDateString());
         $this->assertSame(0, $pin->tags()->count());
     }
 

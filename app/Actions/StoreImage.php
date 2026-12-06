@@ -3,13 +3,13 @@
 namespace App\Actions;
 
 use App\Jobs\CopyImageToReserveStorage;
+use App\Jobs\DeleteImageFiles;
 use App\Jobs\MinifyImage;
 use App\Models\Image;
 use App\Models\Pin;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Bus;
-use Illuminate\Support\Facades\Storage;
-use Throwable;
+use Illuminate\Support\Facades\DB;
 
 class StoreImage
 {
@@ -21,16 +21,14 @@ class StoreImage
             throw new \RuntimeException('Unable to store uploaded image.');
         }
 
-        try {
-            $image = $pin->images()->create([
-                'name' => $name,
-                'position' => $position,
-            ]);
-        } catch (Throwable $exception) {
-            Storage::disk('public')->delete($name);
-
-            throw $exception;
-        }
+        $image = new Image([
+            'name' => $name,
+            'position' => $position,
+        ]);
+        DB::afterRollBack(fn () => DeleteImageFiles::dispatchSync([
+            ['name' => $name, 'minified_name' => $image->minified_name],
+        ]));
+        $pin->images()->save($image);
 
         Bus::chain([
             new MinifyImage($image->id),
