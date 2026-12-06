@@ -23,9 +23,9 @@ class StoreImageRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'images' => 'required|min:1|max:20',
+            'images' => 'required|array|min:1|max:20',
             'images.*' => 'image|max:20480',
-            'save_as_group' => 'required|int',
+            'save_as_group' => 'required|boolean',
         ];
     }
 }

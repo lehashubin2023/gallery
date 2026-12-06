@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use App\Actions\StoreImages;
 use App\Actions\StoreImagesAsGroup;
 use App\Http\Requests\StoreImageRequest;
+use Illuminate\Contracts\Routing\ResponseFactory;
+use Illuminate\Http\Response;
+use Illuminate\Http\UploadedFile;
 
 class UploadController extends Controller
 {
@@ -12,12 +15,14 @@ class UploadController extends Controller
         StoreImageRequest $request,
         StoreImages $storeImages,
         StoreImagesAsGroup $storeImagesAsGroup
-    ): \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
-    {
+    ): ResponseFactory|Response {
+        /** @var non-empty-array<int, UploadedFile> $images */
+        $images = $request->file('images');
+
         if ($request->save_as_group) {
-            $storeImagesAsGroup->exec($request->file('images'));
+            $storeImagesAsGroup->exec($images);
         } else {
-            $storeImages->exec($request->file('images'));
+            $storeImages->exec($images);
         }
 
         return response(status: 201);

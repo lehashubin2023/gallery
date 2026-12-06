@@ -2,17 +2,17 @@
 
 namespace App\Actions;
 
-use App\Actions\StoreImage;
+use Illuminate\Http\UploadedFile;
 
 class StoreImages
 {
-    public function __construct(private StoreImage $storeImage)
-    {}
+    public function __construct(private StoreImagesAsGroup $storeImagesAsGroup) {}
 
-    public function exec(array $uploadedImages)
+    /** @param array<int, UploadedFile> $uploadedImages */
+    public function exec(array $uploadedImages): void
     {
         foreach ($uploadedImages as $image) {
-            $this->storeImage->exec($image, true);
+            $this->storeImagesAsGroup->exec([$image]);
         }
     }
 }
