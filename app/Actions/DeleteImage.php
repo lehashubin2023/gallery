@@ -11,10 +11,9 @@ class DeleteImage
     public function exec(Image $image): void
     {
         DB::transaction(function () use ($image) {
-            $pin = $image->pin()->lockForUpdate()->firstOrFail();
-            $files = [['name' => $image->name, 'minified_name' => $image->minified_name]];
+            $pin = $image->pin()->firstOrFail();
             $image->delete();
-            $remaining = $pin->images()->get();
+            $remaining = $pin->images;
 
             if ($remaining->isEmpty()) {
                 $pin->delete();
@@ -24,7 +23,7 @@ class DeleteImage
                 }
             }
 
-            DeleteImageFiles::dispatch($files)->afterCommit();
+            DeleteImageFiles::dispatch([$image->toArray()])->afterCommit();
         });
     }
 }

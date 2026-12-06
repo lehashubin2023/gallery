@@ -168,7 +168,7 @@ class PinStorageTest extends TestCase
         Storage::disk('public')->assertExists($image->name);
         DB::commit();
         $this->assertFilesMissing($image);
-        (new DeleteImageFiles([['name' => $image->name, 'minified_name' => $image->minified_name]]))->handle();
+        (new DeleteImageFiles([$image->toArray()]))->handle();
         $this->assertFilesMissing($image);
     }
 }

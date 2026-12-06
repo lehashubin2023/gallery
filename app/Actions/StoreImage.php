@@ -28,6 +28,7 @@ class StoreImage
             ]);
         } catch (Throwable $exception) {
             Storage::disk('public')->delete($name);
+
             throw $exception;
         }
 
