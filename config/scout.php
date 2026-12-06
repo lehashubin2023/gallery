@@ -55,7 +55,7 @@ return [
     |
     */
 
-    'after_commit' => false,
+    'after_commit' => true,
 
     /*
     |--------------------------------------------------------------------------
@@ -268,7 +268,7 @@ return [
         // are written and read from. Defaults to the app's storage path;
         // point it elsewhere if indexes should live e.g. on a separate
         // local volume. Must be a local filesystem path.
-        'storage'  => storage_path().'/tntsearch',
+        'storage' => storage_path().'/tntsearch',
 
         // Master switch for fuzzy (typo-tolerant) matching. When a query returns
         // no exact hits (or 'no_limit' is true), terms are matched by
