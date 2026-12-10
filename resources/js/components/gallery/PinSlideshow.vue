@@ -1,16 +1,25 @@
 <script setup lang="ts">
 import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue';
+import { slideshowDots } from '@/lib/slideshow-controls';
 import GalleryIcon from './GalleryIcon.vue';
 const props = withDefaults(
     defineProps<{
         images: { key: string; previewUrl: string }[];
         title?: string;
         fullscreen?: boolean;
+        loop?: boolean;
         fit?: 'contain' | 'cover';
         openLabel?: string;
         loading?: 'eager' | 'lazy';
     }>(),
-    { title: '', fullscreen: false, fit: 'contain', openLabel: '' },
+    {
+        title: '',
+        fullscreen: false,
+        loop: true,
+        fit: 'contain',
+        openLabel: '',
+        loading: 'eager',
+    },
 );
 const slide = defineModel<number>({ default: 0 });
 const emit = defineEmits<{ open: [index: number]; loaded: [ratio: number] }>();
@@ -54,38 +63,22 @@ watch(
         failed.value = false;
     },
 );
-const visibleDots = computed(() => {
-    const count = props.images.length;
-    const start = Math.max(0, Math.min(slide.value - 3, count - 6));
-    const end = Math.min(count, start + 6);
-
-    return props.images.slice(start, end).map((image, offset) => {
-        const index = start + offset;
-        let size = 14;
-
-        if (index !== slide.value) {
-            if (
-                (start > 0 && index === start) ||
-                (end < count && index === end - 1)
-            ) {
-                size = 8;
-            } else if (
-                (start > 0 && index === start + 1) ||
-                (end < count && index === end - 2)
-            ) {
-                size = 10;
-            }
-        }
-
-        return { key: image.key, index, size };
-    });
-});
+const visibleDots = computed(() =>
+    slideshowDots(props.images.length, slide.value).map((dot) => ({
+        ...dot,
+        key: props.images[dot.index].key,
+    })),
+);
 const startX = ref(0);
 function step(direction: number) {
     if (props.images.length > 1) {
-        slide.value =
-            (slide.value + direction + props.images.length) %
-            props.images.length;
+        slide.value = props.loop
+            ? (slide.value + direction + props.images.length) %
+              props.images.length
+            : Math.max(
+                  0,
+                  Math.min(slide.value + direction, props.images.length - 1),
+              );
     }
 }
 function keydown(event: KeyboardEvent) {
@@ -141,6 +134,7 @@ function touchend(event: TouchEvent) {
         </button>
         <template v-if="images.length > 1">
             <button
+                v-if="loop || slide > 0"
                 type="button"
                 class="ui-pill ui-icon slide-arrow slide-arrow--previous"
                 aria-label="Previous photo"
@@ -149,6 +143,7 @@ function touchend(event: TouchEvent) {
                 <GalleryIcon name="left" />
             </button>
             <button
+                v-if="loop || slide < images.length - 1"
                 type="button"
                 class="ui-pill ui-icon slide-arrow slide-arrow--next"
                 aria-label="Next photo"
@@ -162,6 +157,7 @@ function touchend(event: TouchEvent) {
                     :key="dot.key"
                     type="button"
                     :class="{ 'is-current': slide === dot.index }"
+                    :style="{ '--dot-size': `${dot.size}px` }"
                     :aria-label="`Photo ${dot.index + 1} of ${images.length}`"
                     :aria-current="slide === dot.index ? 'true' : undefined"
                     @click="slide = dot.index"

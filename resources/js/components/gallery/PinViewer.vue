@@ -29,32 +29,15 @@ const loading = ref(true);
 const error = ref('');
 const editing = ref(false);
 const fullscreen = ref(false);
-const ownsFullscreen = ref(false);
 function openOriginal() {
     if (!info.value?.images.length) {
         return;
-    }
-
-    ownsFullscreen.value =
-        !document.fullscreenElement &&
-        !!document.documentElement.requestFullscreen;
-
-    if (ownsFullscreen.value) {
-        void document.documentElement.requestFullscreen().catch(() => {
-            ownsFullscreen.value = false;
-        });
     }
 
     fullscreen.value = true;
 }
 function closeOriginal() {
     fullscreen.value = false;
-
-    if (ownsFullscreen.value && document.fullscreenElement) {
-        void document.exitFullscreen().catch(() => {});
-    }
-
-    ownsFullscreen.value = false;
 }
 const controller = new AbortController();
 const images = computed(() =>
@@ -201,7 +184,6 @@ onBeforeUnmount(() => {
             :images="info.images"
             :initial="slide"
             :title="info.title ?? ''"
-            :native-fullscreen="ownsFullscreen"
             @close="closeOriginal"
         />
         <PinEditor

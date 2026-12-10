@@ -123,8 +123,8 @@
     align-items: center;
     flex-wrap: nowrap;
     max-width: 85%;
-    gap: 5px;
-    padding: 5px 12px;
+    gap: 3px;
+    padding: 4px 16px;
     border-radius: 24px;
     background: rgb(243 243 243 / 62%);
     backdrop-filter: blur(10px);
@@ -132,9 +132,9 @@
 .slide-dots button {
     display: grid;
     place-items: center;
-    flex: 0 0 14px;
-    width: 14px;
-    height: 14px;
+    flex: 0 0 var(--dot-size);
+    width: var(--dot-size);
+    height: 16px;
     border: 0;
     padding: 0;
     background: transparent;
@@ -172,39 +172,51 @@
 .ui-dialog.original-viewer img {
     border-radius: 0;
 }
-.original-close {
-    position: absolute;
-    right: 30px;
-    top: 24px;
-    z-index: 3;
-    background-color: rgb(235 235 233 / 75%);
+.ui-dialog.original-viewer .slide-arrow--previous {
+    left: 3%;
+}
+.ui-dialog.original-viewer .slide-arrow--next {
+    right: 3%;
+}
+.ui-dialog.original-viewer .slide-dots {
+    bottom: min(70px, 6.48svh);
 }
 .original-hint {
     position: absolute;
-    top: 60px;
+    top: clamp(24px, 6.94svh, 75px);
     left: 50%;
+    z-index: 2;
     transform: translateX(-50%);
+    border: 1px solid rgb(255 255 255 / 55%);
     border-radius: 24px;
-    padding: 12px 24px;
+    padding: 7px 18px;
     color: #626262;
     background: rgb(247 248 250 / 65%);
     backdrop-filter: blur(10px);
-    font-size: 20px;
+    font-size: 15px;
+    line-height: 20px;
     white-space: nowrap;
-    pointer-events: none;
 }
 .ui-dialog.original-viewer .slide-arrow,
 .ui-dialog.original-viewer .slide-dots,
-.original-close {
+.ui-dialog.original-viewer .original-hint {
     opacity: 0;
-    transition: opacity 0.25s;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+        opacity 0.2s,
+        visibility 0.2s;
 }
 .ui-dialog.original-viewer.controls-visible .slide-arrow,
 .ui-dialog.original-viewer.controls-visible .slide-dots,
-.ui-dialog.original-viewer:focus-within .original-close:focus-visible,
-.ui-dialog.original-viewer .slide-arrow:focus-visible,
-.ui-dialog.original-viewer .slide-dots:focus-within {
+.ui-dialog.original-viewer.hint-visible .original-hint {
     opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+.original-hint:focus-visible {
+    outline: 2px solid #f7f8fa;
+    outline-offset: 3px;
 }
 .ui-dialog.pin-editor {
     width: min(1036px, calc(100% - 48px));
@@ -655,11 +667,7 @@
     margin-bottom: 92px;
 }
 @media (hover: none) {
-    .original-close {
-        opacity: 1;
-    }
     .slide-arrow,
-    .ui-dialog.original-viewer .slide-arrow,
     .photo-tile-actions {
         opacity: 1;
     }
@@ -773,10 +781,5 @@
     .pin-progress {
         margin-top: 0;
         margin-bottom: 20px;
-    }
-    .original-close {
-        opacity: 1;
-        right: 16px;
-        top: 16px;
     }
 }
