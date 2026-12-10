@@ -34,7 +34,11 @@ const emit = defineEmits<{ confirm: []; cancel: []; dismiss: [] }>();
         >
             <GalleryIcon name="close" />
         </button>
-        <h2>{{ title }}</h2>
+        <h2>
+            <template v-if="title === 'Want to save your changes?'"
+                >Want to save<br />your changes?</template
+            ><template v-else>{{ title }}</template>
+        </h2>
         <slot />
         <p v-if="error" class="form-error" role="alert">{{ error }}</p>
         <div class="dialog-actions">

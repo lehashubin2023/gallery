@@ -112,6 +112,10 @@
 }
 .pin-view-main .slide-dots {
     bottom: -44px;
+    background: var(--ui-surface);
+    box-shadow:
+        var(--ui-shadow),
+        inset 0 0 0 1px rgb(255 255 255 / 65%);
 }
 .slide-dots {
     position: absolute;
@@ -219,10 +223,10 @@
     outline-offset: 3px;
 }
 .ui-dialog.pin-editor {
-    width: min(1036px, calc(100% - 48px));
-    height: min(652px, calc(100svh - 48px));
+    width: min(1026px, calc(100% - 48px));
+    height: min(642px, calc(100svh - 48px));
     margin: auto;
-    padding: 35px 100px 70px;
+    padding: 31px 99px 66px;
     border: 1px solid #d5d5d4;
     overflow: hidden;
 }
@@ -231,11 +235,10 @@
     flex-direction: column;
 }
 .editor-body {
-    scrollbar-gutter: stable;
     flex: 1;
     min-height: 0;
     overflow: auto;
-    padding: 0 8px 8px 0;
+    padding: 0 0 8px;
 }
 .panel-back {
     position: absolute;
@@ -309,6 +312,7 @@
     display: block;
     color: var(--ui-text);
     font-size: 15px;
+    line-height: 18px;
     margin: 0 0 8px;
 }
 .inline-display {
@@ -376,7 +380,7 @@
     line-height: 1.25;
 }
 .editor-tag-field {
-    margin-top: 38px;
+    margin-top: 30px;
 }
 .editor-tag-list {
     display: flex;
@@ -385,32 +389,33 @@
     gap: 8px;
     max-height: none;
     overflow-y: visible;
-    padding: 0 8px 12px 0;
+    padding: 0 8px 8px 0;
 }
 .editor-tag-list.is-expanded {
-    max-height: 140px;
+    max-height: 176px;
     overflow-y: auto;
 }
-.editor-more-tags {
+.editor-more-tags.ui-pill {
     color: #626262;
-    min-height: 38px;
-    padding: 5px 8px;
+    min-height: 36px;
+    padding: 5px 18px;
     font-size: 16px;
     white-space: nowrap;
+    opacity: 0.48;
+}
+.editor-more-tags:hover,
+.editor-more-tags:focus-visible {
+    opacity: 1;
 }
 .editor-tag .ui-pill,
 .editor-new-tag.ui-pill {
     font-size: 16px;
-    min-height: 38px;
+    min-height: 36px;
     max-width: 100%;
     padding: 5px 18px;
 }
 .editor-tag .tag-button.is-selected {
-    background: linear-gradient(
-        180deg,
-        rgb(255 255 255 / 45%),
-        rgb(190 190 190 / 10%)
-    );
+    background: var(--ui-surface);
     box-shadow: var(--ui-shadow);
     padding-right: 28px;
 }
@@ -440,7 +445,7 @@
     opacity: 1;
 }
 .create-tag-button.ui-pill {
-    min-height: 38px;
+    min-height: 36px;
     font-size: 16px;
     padding: 5px 18px;
     margin-top: 20px;
@@ -615,6 +620,7 @@
     margin: 16px 0 0;
 }
 .photo-dropzone {
+    margin-top: 35px;
     flex: 1;
     display: grid;
     place-items: center;
@@ -635,7 +641,7 @@
 }
 .dropzone-prompt h2 {
     font-family: var(--font-display);
-    font-size: 36px;
+    font-size: 40px;
     line-height: 1.05;
     letter-spacing: 0;
     font-weight: 400;
@@ -643,12 +649,14 @@
 }
 .dropzone-prompt p {
     font-family: var(--font-display);
-    font-size: 30px;
+    font-size: 40px;
+    line-height: 1.2;
     letter-spacing: 0;
     margin: 0;
 }
 .dropzone-prompt .ui-pill {
-    font-size: 18px;
+    font-size: 20px;
+    vertical-align: middle;
     letter-spacing: normal;
     margin-left: 8px;
 }
@@ -660,7 +668,7 @@
 }
 .ui-dialog.pin-confirm {
     inset: 0 0 auto;
-    margin: max(24px, calc((100svh - 652px) / 2 + 35px)) auto 0;
+    margin: max(24px, calc((100svh - 642px) / 2 + 31px)) auto 0;
     padding: 76px 32px 32px;
 }
 .ui-dialog.pin-confirm h2 {
@@ -737,6 +745,9 @@
     }
     .pin-photos-panel .panel-footer {
         flex-wrap: wrap;
+    }
+    .photo-dropzone {
+        margin-top: 0;
     }
     .dropzone-prompt h2 {
         font-family: var(--font-display);

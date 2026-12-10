@@ -127,7 +127,7 @@ async function measureTags() {
 
                 if (
                     row > 3 ||
-                    (row === 3 && used + (used ? 8 : 0) + size + 120 > width)
+                    (row === 3 && used + (used ? 8 : 0) + size + 144 > width)
                 ) {
                     return true;
                 }
@@ -688,7 +688,7 @@ onBeforeUnmount(() => {
                                 <button
                                     v-if="hiddenTagIds.length"
                                     type="button"
-                                    class="editor-more-tags"
+                                    class="ui-pill editor-more-tags"
                                     aria-expanded="false"
                                     aria-controls="pin-editor-tags"
                                     @click="tagsExpanded = true"

@@ -10,6 +10,7 @@ import {
 } from 'vue';
 import ConfirmTagAction from '@/components/gallery/ConfirmTagAction.vue';
 import GalleryIcon from '@/components/gallery/GalleryIcon.vue';
+import GalleryScrollbar from '@/components/gallery/GalleryScrollbar.vue';
 import GalleryTag from '@/components/gallery/GalleryTag.vue';
 import ImageGrid from '@/components/gallery/ImageGrid.vue';
 import PinViewer from '@/components/gallery/PinViewer.vue';
@@ -403,6 +404,7 @@ onBeforeUnmount(() => {
         </header>
         <section
             ref="galleryContent"
+            id="gallery-content"
             class="gallery-content"
             aria-label="Images"
             :aria-busy="busy"
@@ -451,6 +453,7 @@ onBeforeUnmount(() => {
                 </button>
             </div>
         </section>
+        <GalleryScrollbar :content="galleryContent" />
         <div ref="sentinel" class="gallery-sentinel" aria-hidden="true"></div>
         <footer class="gallery-footer">
             <button

@@ -94,11 +94,13 @@ function keydown(event: KeyboardEvent) {
 
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
         event.preventDefault();
-        slide.value =
-            (slide.value +
-                (event.key === 'ArrowLeft' ? -1 : 1) +
-                info.value.images.length) %
-            info.value.images.length;
+        slide.value = Math.max(
+            0,
+            Math.min(
+                slide.value + (event.key === 'ArrowLeft' ? -1 : 1),
+                info.value.images.length - 1,
+            ),
+        );
     }
 }
 onMounted(loadDetails);
@@ -128,6 +130,7 @@ onBeforeUnmount(() => {
                 <PinSlideshow
                     v-model="slide"
                     :images="images"
+                    :loop="false"
                     :title="info?.title ?? ''"
                     fullscreen
                     @open="openOriginal"
