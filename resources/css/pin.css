@@ -1,0 +1,782 @@
+/* Pin viewing, editing and upload share the soft controls of the gallery. */
+.ui-dialog.pin-viewer {
+    inset: 0;
+    width: 100%;
+    height: 100svh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border-radius: 0;
+    background:
+        linear-gradient(#dededd, transparent 160px),
+        linear-gradient(0deg, #dededd, transparent 260px),
+        var(--page-background);
+}
+.pin-view-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 25.2%);
+    gap: 1.35vw;
+    padding: 10.2svh 3% 14svh 6.8%;
+    min-height: 100%;
+}
+.pin-view-back,
+.pin-view-tools {
+    position: absolute;
+    left: 3%;
+}
+.pin-view-back {
+    top: 10.2svh;
+    z-index: 2;
+}
+.pin-view-tools {
+    top: calc(80svh - 102px);
+    display: grid;
+    gap: 12px;
+}
+.pin-view-main {
+    min-width: 0;
+}
+.pin-view-details {
+    padding-top: 0;
+}
+.pin-view-details h1 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(26px, 2.083vw, 40px);
+    line-height: 1.02;
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    margin: 0 0 18px;
+}
+.pin-view-details time {
+    font-size: 20px;
+    color: var(--ui-text);
+}
+.pin-view-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 42px;
+}
+.pin-view-tags .ui-pill {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+.pin-slideshow {
+    position: relative;
+    min-width: 0;
+    height: 100%;
+    touch-action: pan-y;
+}
+.pin-view-main .pin-slideshow {
+    height: 66svh;
+}
+.slide-image-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    background: transparent;
+    border: 0;
+}
+.slide-image-button img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 4px;
+}
+.slide-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: 0;
+    background-color: rgb(235 235 233 / 75%);
+    backdrop-filter: blur(8px);
+    transition: opacity 0.2s;
+    z-index: 1;
+}
+.slide-arrow--previous {
+    left: calc(var(--image-inset, 0px) + 24px);
+}
+.slide-arrow--next {
+    right: calc(var(--image-inset, 0px) + 24px);
+}
+.pin-slideshow:hover .slide-arrow,
+.pin-slideshow:focus-within .slide-arrow {
+    opacity: 1;
+}
+.pin-view-main .slide-dots {
+    bottom: -44px;
+}
+.slide-dots {
+    position: absolute;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: nowrap;
+    max-width: 85%;
+    gap: 5px;
+    padding: 5px 12px;
+    border-radius: 24px;
+    background: rgb(243 243 243 / 62%);
+    backdrop-filter: blur(10px);
+}
+.slide-dots button {
+    display: grid;
+    place-items: center;
+    flex: 0 0 14px;
+    width: 14px;
+    height: 14px;
+    border: 0;
+    padding: 0;
+    background: transparent;
+}
+.slide-dots button span {
+    display: block;
+    border-radius: 50%;
+    background: #939392;
+    transition:
+        width 0.1s,
+        height 0.1s,
+        background-color 0.1s;
+}
+.slide-dots .is-current span {
+    background: #f7f8fa;
+    box-shadow: 0 1px 3px #888;
+}
+.ui-dialog.original-viewer {
+    inset: 0;
+    margin: 0;
+    width: 100%;
+    height: 100svh;
+    max-width: none;
+    max-height: none;
+    border-radius: 0;
+    background: #3e3e3d;
+    overflow: hidden;
+}
+.ui-dialog.original-viewer .pin-slideshow {
+    height: 100%;
+}
+.ui-dialog.original-viewer .slide-image-button {
+    cursor: default;
+}
+.ui-dialog.original-viewer img {
+    border-radius: 0;
+}
+.original-close {
+    position: absolute;
+    right: 30px;
+    top: 24px;
+    z-index: 3;
+    background-color: rgb(235 235 233 / 75%);
+}
+.original-hint {
+    position: absolute;
+    top: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-radius: 24px;
+    padding: 12px 24px;
+    color: #626262;
+    background: rgb(247 248 250 / 65%);
+    backdrop-filter: blur(10px);
+    font-size: 20px;
+    white-space: nowrap;
+    pointer-events: none;
+}
+.ui-dialog.original-viewer .slide-arrow,
+.ui-dialog.original-viewer .slide-dots,
+.original-close {
+    opacity: 0;
+    transition: opacity 0.25s;
+}
+.ui-dialog.original-viewer.controls-visible .slide-arrow,
+.ui-dialog.original-viewer.controls-visible .slide-dots,
+.ui-dialog.original-viewer:focus-within .original-close:focus-visible,
+.ui-dialog.original-viewer .slide-arrow:focus-visible,
+.ui-dialog.original-viewer .slide-dots:focus-within {
+    opacity: 1;
+}
+.ui-dialog.pin-editor {
+    width: min(1036px, calc(100% - 48px));
+    height: min(652px, calc(100svh - 48px));
+    margin: auto;
+    padding: 35px 100px 70px;
+    border: 1px solid #d5d5d4;
+    overflow: hidden;
+}
+.ui-dialog.pin-editor[open] {
+    display: flex;
+    flex-direction: column;
+}
+.editor-body {
+    scrollbar-gutter: stable;
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 0 8px 8px 0;
+}
+.panel-back {
+    position: absolute;
+    left: 34px;
+    top: 35px;
+    z-index: 2;
+}
+.pin-editor-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 262px) minmax(0, 1fr);
+    gap: 20px;
+}
+.editor-photos {
+    min-width: 0;
+}
+.editor-main-photo {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    border: 0;
+    border-radius: 2px;
+    padding: 0;
+    background: transparent;
+}
+.editor-main-photo img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 392px;
+    border-radius: inherit;
+    box-shadow: 0 3px 4px rgb(0 0 0 / 14%);
+}
+.editor-thumbnails {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+}
+.photo-thumbnail {
+    width: 60px;
+    height: 60px;
+    min-width: 0;
+    flex: 0 1 60px;
+    border: 1px solid #d5d5d4;
+    border-radius: 2px;
+    background: linear-gradient(#f7f8fa, #e1e1e0);
+    padding: 0;
+    overflow: hidden;
+    box-shadow: 0 3px 4px rgb(0 0 0 / 10%);
+}
+.photo-thumbnail img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.more-photos {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ui-text);
+    font-size: 16px;
+}
+.editor-fields {
+    min-width: 0;
+}
+.editor-field {
+    margin-bottom: 20px;
+}
+.editor-field label,
+.field-label {
+    display: block;
+    color: var(--ui-text);
+    font-size: 15px;
+    margin: 0 0 8px;
+}
+.inline-display {
+    min-height: 34px;
+    font-size: 16px;
+    line-height: 1.25;
+    color: var(--ui-text);
+    overflow-wrap: anywhere;
+}
+.editor-name {
+    font-family: var(--font-display);
+    height: 48px;
+    font-size: 20px;
+    line-height: 1;
+    letter-spacing: 0;
+    color: #424240;
+    max-height: 100px;
+    overflow: auto;
+}
+.inline-display span {
+    white-space: pre-wrap;
+}
+.edit-field-button {
+    display: inline-flex;
+    vertical-align: middle;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    margin-left: 4px;
+    border: 0;
+    border-radius: 5px;
+    padding: 4px;
+    color: #626262;
+}
+.edit-field-button svg {
+    width: 15px;
+    height: 15px;
+}
+.edit-field-button:hover {
+    background: #e6e6e4;
+}
+.inline-field {
+    width: 100%;
+    border: 0;
+    border-radius: 0;
+    padding: 3px 0 6px;
+    background: transparent;
+    color: #424240;
+}
+.inline-title {
+    font-family: var(--font-display);
+    height: 48px;
+    font-size: 20px;
+    line-height: 1.1;
+    resize: none;
+    min-height: 48px;
+    max-height: 150px;
+}
+.inline-date {
+    display: block;
+    width: 11ch;
+    min-height: 34px;
+    font-size: 16px;
+    line-height: 1.25;
+}
+.editor-tag-field {
+    margin-top: 38px;
+}
+.editor-tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 8px;
+    max-height: none;
+    overflow-y: visible;
+    padding: 0 8px 12px 0;
+}
+.editor-tag-list.is-expanded {
+    max-height: 140px;
+    overflow-y: auto;
+}
+.editor-more-tags {
+    color: #626262;
+    min-height: 38px;
+    padding: 5px 8px;
+    font-size: 16px;
+    white-space: nowrap;
+}
+.editor-tag .ui-pill,
+.editor-new-tag.ui-pill {
+    font-size: 16px;
+    min-height: 38px;
+    max-width: 100%;
+    padding: 5px 18px;
+}
+.editor-tag .tag-button.is-selected {
+    background: linear-gradient(
+        180deg,
+        rgb(255 255 255 / 45%),
+        rgb(190 190 190 / 10%)
+    );
+    box-shadow: var(--ui-shadow);
+    padding-right: 28px;
+}
+.editor-tag.gallery-tag--removable .tag-title {
+    transform: none;
+}
+.editor-tag.gallery-tag--removable .tag-delete {
+    opacity: 1;
+    pointer-events: auto;
+    right: 5px;
+}
+.editor-tag .tag-delete {
+    width: 22px;
+    height: 22px;
+    right: 0;
+}
+.editor-tag .tag-delete svg {
+    width: 14px;
+    height: 14px;
+}
+.editor-tag--available {
+    opacity: 0.48;
+    transition: opacity 0.1s;
+}
+.editor-tag--available:hover,
+.editor-tag--available:focus-within {
+    opacity: 1;
+}
+.create-tag-button.ui-pill {
+    min-height: 38px;
+    font-size: 16px;
+    padding: 5px 18px;
+    margin-top: 20px;
+    gap: 3px;
+}
+.create-tag-button svg {
+    width: 17px;
+    height: 17px;
+}
+.panel-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 32px;
+}
+.panel-footer-start {
+    display: flex;
+    gap: 12px;
+}
+.editor-footer {
+    flex-shrink: 0;
+    justify-content: flex-end;
+    margin-top: auto;
+    padding-top: 32px;
+}
+.pin-progress {
+    display: block;
+    text-align: right;
+    color: #777775;
+    font-size: 13px;
+    margin: 0 0 10px;
+}
+.editor-error {
+    margin-top: 20px;
+}
+.empty-photo {
+    width: 100%;
+    height: 392px;
+    border: 1px dashed #bbb;
+}
+.pin-photos-panel {
+    container-type: inline-size;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+.pin-photos-panel .panel-footer {
+    flex-shrink: 0;
+    margin-top: auto;
+    padding-top: 32px;
+}
+.pin-photos-panel .panel-footer.is-reordering {
+    justify-content: flex-end;
+}
+.pin-photo-grid {
+    --photo-columns: 5;
+    --photo-gap: 20px;
+    --photo-size: calc(
+        (100cqw - 16px - (var(--photo-columns) - 1) * var(--photo-gap)) /
+            var(--photo-columns)
+    );
+    min-height: 0;
+    align-content: start;
+    display: grid;
+    grid-template-columns: repeat(var(--photo-columns), minmax(0, 1fr));
+    gap: var(--photo-gap);
+    padding: 4px 4px 8px;
+    max-height: min(
+        calc(2 * var(--photo-size) + var(--photo-gap) + 12px),
+        100%
+    );
+    scrollbar-gutter: stable;
+    flex-shrink: 1;
+    overflow: auto;
+    overflow-x: hidden;
+}
+.pin-photo-tile {
+    position: relative;
+    min-width: 0;
+    aspect-ratio: 1;
+    border-radius: 2px;
+}
+.pin-photo-tile > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+    box-shadow: 0 3px 4px rgb(0 0 0 / 12%);
+    transition:
+        transform 0.1s,
+        filter 0.1s;
+}
+.photo-tile-actions {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    opacity: 0;
+    background: rgb(247 248 250 / 42%);
+    backdrop-filter: blur(8px);
+    transition: opacity 0.2s;
+}
+.pin-photo-tile:hover .photo-tile-actions,
+.pin-photo-tile:focus-within .photo-tile-actions {
+    opacity: 1;
+}
+.photo-tile-actions .ui-pill {
+    font-size: 13px;
+    min-height: 30px;
+    padding: 4px 12px;
+}
+.photo-move-indicator {
+    opacity: 0;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border: 1px solid rgb(255 255 255 / 55%);
+    border-radius: 50%;
+    color: #626262;
+    background: rgb(247 248 250 / 20%);
+    box-shadow: var(--ui-shadow);
+    pointer-events: none;
+}
+.photo-move-indicator svg {
+    width: 26px;
+    height: 26px;
+}
+.is-reordering .pin-photo-tile {
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    animation: photo-shake 0.22s ease-in-out infinite alternate;
+}
+.is-reordering .pin-photo-tile:nth-child(even) {
+    animation-direction: alternate-reverse;
+}
+.is-reordering .pin-photo-tile.is-dragging {
+    cursor: grabbing;
+    animation: none;
+}
+.is-reordering .pin-photo-tile.is-dragging .photo-move-indicator {
+    opacity: 1;
+}
+.is-reordering .pin-photo-tile.is-dragging > img {
+    transition: none;
+    transform: scale(0.6);
+    filter: blur(4px);
+    opacity: 0.7;
+}
+@keyframes photo-shake {
+    from {
+        transform: rotate(-1.3deg);
+    }
+    to {
+        transform: rotate(1.3deg);
+    }
+}
+.photo-limit-message {
+    color: #8e3d36;
+    font-size: 15px;
+    margin: 16px 0 0;
+}
+.photo-dropzone {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    min-height: 0;
+    width: 100%;
+}
+.photo-dropzone.is-dragging {
+    background: linear-gradient(#ddd, #aaa);
+    box-shadow: 0 0 0 35px #ddd;
+}
+.dropzone-prompt {
+    text-align: center;
+    pointer-events: none;
+}
+.dropzone-prompt button,
+.dropzone-prompt input {
+    pointer-events: auto;
+}
+.dropzone-prompt h2 {
+    font-family: var(--font-display);
+    font-size: 36px;
+    line-height: 1.05;
+    letter-spacing: 0;
+    font-weight: 400;
+    margin: 0 0 14px;
+}
+.dropzone-prompt p {
+    font-family: var(--font-display);
+    font-size: 30px;
+    letter-spacing: 0;
+    margin: 0;
+}
+.dropzone-prompt .ui-pill {
+    font-size: 18px;
+    letter-spacing: normal;
+    margin-left: 8px;
+}
+.dropzone-prompt .form-error {
+    font-size: 16px;
+    letter-spacing: normal;
+    margin-top: 24px;
+    max-width: 450px;
+}
+.ui-dialog.pin-confirm {
+    inset: 0 0 auto;
+    margin: max(24px, calc((100svh - 652px) / 2 + 35px)) auto 0;
+    padding: 76px 32px 32px;
+}
+.ui-dialog.pin-confirm h2 {
+    margin-bottom: 92px;
+}
+@media (hover: none) {
+    .original-close {
+        opacity: 1;
+    }
+    .slide-arrow,
+    .ui-dialog.original-viewer .slide-arrow,
+    .photo-tile-actions {
+        opacity: 1;
+    }
+    .photo-tile-actions {
+        inset: auto 0 0;
+        flex-direction: row;
+        padding: 8px 3px;
+        gap: 4px;
+    }
+    .photo-tile-actions .ui-pill {
+        padding-inline: 8px;
+        font-size: 11px;
+    }
+}
+@media (max-width: 1100px) {
+    .ui-dialog.pin-editor {
+        padding-inline: 80px 50px;
+    }
+    .panel-back {
+        left: 18px;
+    }
+    .pin-editor-layout {
+        grid-template-columns: minmax(0, 262px) minmax(0, 1fr);
+    }
+    .pin-view-layout {
+        grid-template-columns: minmax(0, 1fr) minmax(210px, 28%);
+    }
+    .pin-view-details time {
+        font-size: 18px;
+    }
+    .pin-photo-grid {
+        --photo-gap: 16px;
+    }
+}
+@media (max-width: 700px) {
+    .ui-dialog.pin-editor {
+        padding: 72px 24px 32px;
+        width: calc(100% - 24px);
+        height: calc(100svh - 24px);
+        max-height: calc(100svh - 24px);
+    }
+    .panel-back {
+        top: 16px;
+        left: 18px;
+    }
+    .pin-editor-layout {
+        grid-template-columns: 1fr;
+        gap: 28px;
+    }
+    .editor-photos {
+        max-width: 350px;
+        width: 100%;
+        margin-inline: auto;
+    }
+    .editor-main-photo img {
+        max-height: 38svh;
+    }
+    .editor-field {
+        margin-bottom: 20px;
+    }
+    .editor-tag-field {
+        margin-top: 24px;
+    }
+    .pin-photo-grid {
+        --photo-columns: 3;
+        --photo-gap: 12px;
+    }
+    .pin-photos-panel .panel-footer {
+        flex-wrap: wrap;
+    }
+    .dropzone-prompt h2 {
+        font-family: var(--font-display);
+        font-size: 30px;
+    }
+    .dropzone-prompt p {
+        font-family: var(--font-display);
+        font-size: 25px;
+    }
+    .pin-view-layout {
+        display: flex;
+        flex-direction: column;
+        padding: 85px 20px 105px;
+        gap: 64px;
+    }
+    .pin-view-main .pin-slideshow {
+        height: 52svh;
+    }
+    .pin-view-back {
+        top: 20px;
+        left: 20px;
+    }
+    .pin-view-details {
+        padding: 0 4px;
+    }
+    .pin-view-details h1 {
+        font-family: var(--font-display);
+        font-size: 30px;
+    }
+    .pin-view-tags {
+        margin-top: 24px;
+    }
+    .pin-view-tools {
+        top: 20px;
+        left: auto;
+        right: 20px;
+        display: flex;
+    }
+    .ui-dialog.pin-confirm h2 {
+        font-size: 32px;
+    }
+    .pin-progress {
+        margin-top: 0;
+        margin-bottom: 20px;
+    }
+    .original-close {
+        opacity: 1;
+        right: 16px;
+        top: 16px;
+    }
+}

@@ -1,287 +1,222 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { galleryRequest } from '@/lib/gallery-api';
-import type { GalleryPin, PinDetails, PinResponse, Tag } from '@/types/gallery';
+import { displayDate, existingImages } from '@/lib/pin-editor';
+import type {
+    GalleryPin,
+    PinDetails,
+    PinResponse,
+    Tag,
+    UploadLimits,
+} from '@/types/gallery';
 import GalleryIcon from './GalleryIcon.vue';
-
-const props = defineProps<{ pin: GalleryPin }>();
-const emit = defineEmits<{ close: []; deleted: [id: number]; saved: [] }>();
-const dialog = ref<HTMLDialogElement | null>(null);
+import GalleryModal from './GalleryModal.vue';
+import OriginalViewer from './OriginalViewer.vue';
+import PinEditor from './PinEditor.vue';
+import PinSlideshow from './PinSlideshow.vue';
+const props = defineProps<{ pin: GalleryPin; limits: UploadLimits }>();
+const emit = defineEmits<{
+    close: [];
+    deleted: [id: number];
+    saved: [];
+    tagCreated: [tag: Tag];
+    tagUpdated: [tag: Tag];
+}>();
 const info = ref<PinDetails | null>(null);
-const list = computed(() => info.value?.images ?? []);
 const tags = ref<Tag[]>([]);
 const slide = ref(0);
 const loading = ref(true);
-const saving = ref(false);
 const error = ref('');
 const editing = ref(false);
-const confirmingDelete = ref(false);
-const title = ref('');
-const date = ref('');
-const tagIds = ref<number[]>([]);
-const request = new AbortController();
-const currentUrl = computed(
-    () => list.value[slide.value]?.minified_url ?? props.pin.minified_url,
-);
+const fullscreen = ref(false);
+const ownsFullscreen = ref(false);
+function openOriginal() {
+    if (!info.value?.images.length) {
+        return;
+    }
 
-onMounted(async () => {
-    dialog.value?.showModal();
+    ownsFullscreen.value =
+        !document.fullscreenElement &&
+        !!document.documentElement.requestFullscreen;
+
+    if (ownsFullscreen.value) {
+        void document.documentElement.requestFullscreen().catch(() => {
+            ownsFullscreen.value = false;
+        });
+    }
+
+    fullscreen.value = true;
+}
+function closeOriginal() {
+    fullscreen.value = false;
+
+    if (ownsFullscreen.value && document.fullscreenElement) {
+        void document.exitFullscreen().catch(() => {});
+    }
+
+    ownsFullscreen.value = false;
+}
+const controller = new AbortController();
+const images = computed(() =>
+    info.value
+        ? existingImages(info.value)
+        : [{ key: String(props.pin.id), previewUrl: props.pin.minified_url }],
+);
+async function loadDetails() {
+    error.value = '';
+    loading.value = true;
 
     try {
         const data = await galleryRequest<PinResponse>(
             `/pins/${props.pin.id}`,
-            {
-                signal: request.signal,
-            },
+            { signal: controller.signal },
         );
         info.value = data.pin;
         tags.value = data.tags;
     } catch (reason) {
-        if (!request.signal.aborted) {
+        if (!controller.signal.aborted) {
             error.value =
                 reason instanceof Error
                     ? reason.message
-                    : 'Unable to open image.';
+                    : 'Unable to open pin.';
         }
     } finally {
         loading.value = false;
     }
-});
-onBeforeUnmount(() => request.abort());
+}
+function saved() {
+    editing.value = false;
+    emit('saved');
+    void loadDetails();
+}
+function removed() {
+    emit('deleted', props.pin.id);
+    emit('close');
+}
+function updateTag(tag: Tag) {
+    tags.value = tags.value.map((item) => (item.id === tag.id ? tag : item));
 
-const canEdit = computed(
-    () => info.value && 'title' in info.value && Array.isArray(info.value.tags),
-);
-function startEdit() {
-    if (!canEdit.value) {
+    if (info.value) {
+        info.value.tags = info.value.tags.map((item) =>
+            item.id === tag.id ? tag : item,
+        );
+    }
+
+    emit('tagUpdated', tag);
+}
+function keydown(event: KeyboardEvent) {
+    if (editing.value || fullscreen.value || !info.value?.images.length) {
         return;
     }
 
-    title.value = info.value?.title ?? '';
-    date.value = info.value?.date ?? '';
-    tagIds.value = info.value?.tags?.map((tag) => tag.id) ?? [];
-    editing.value = true;
-}
-async function save() {
-    saving.value = true;
-    error.value = '';
-
-    try {
-        await galleryRequest(`/pins/${props.pin.id}`, {
-            method: 'PUT',
-            body: JSON.stringify({
-                title: title.value,
-                date: date.value,
-                tags: tagIds.value,
-            }),
-        });
-
-        if (info.value) {
-            info.value.title = title.value;
-            info.value.date = date.value;
-            info.value.tags = tags.value.filter((tag) =>
-                tagIds.value.includes(tag.id),
-            );
-        }
-
-        editing.value = false;
-        emit('saved');
-    } catch (reason) {
-        error.value =
-            reason instanceof Error ? reason.message : 'Unable to save pin.';
-    } finally {
-        saving.value = false;
-    }
-}
-async function remove() {
-    saving.value = true;
-    error.value = '';
-
-    try {
-        await galleryRequest(`/pins/${props.pin.id}`, { method: 'DELETE' });
-        emit('deleted', props.pin.id);
-        emit('close');
-    } catch (reason) {
-        error.value =
-            reason instanceof Error ? reason.message : 'Unable to delete pin.';
-    } finally {
-        saving.value = false;
-    }
-}
-function onBackdropClick(event: MouseEvent) {
-    if (saving.value || event.target !== dialog.value || !dialog.value) {
-        return;
-    }
-
-    const bounds = dialog.value.getBoundingClientRect();
-
-    if (
-        event.clientX < bounds.left ||
-        event.clientX > bounds.right ||
-        event.clientY < bounds.top ||
-        event.clientY > bounds.bottom
-    ) {
-        emit('close');
-    }
-}
-function step(direction: number) {
-    if (!editing.value && list.value.length > 1) {
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
         slide.value =
-            (slide.value + direction + list.value.length) % list.value.length;
+            (slide.value +
+                (event.key === 'ArrowLeft' ? -1 : 1) +
+                info.value.images.length) %
+            info.value.images.length;
     }
 }
+onMounted(loadDetails);
+onBeforeUnmount(() => {
+    controller.abort();
+    closeOriginal();
+});
 </script>
 <template>
-    <dialog
-        ref="dialog"
-        class="ui-dialog image-dialog"
-        aria-label="Image preview"
-        @cancel.prevent="!saving && emit('close')"
-        @click="onBackdropClick"
-        @keydown.left="step(-1)"
-        @keydown.right="step(1)"
+    <GalleryModal
+        class="pin-viewer"
+        label="View pin"
+        @close="emit('close')"
+        @keydown="keydown"
     >
         <button
             type="button"
-            class="ui-pill ui-icon dialog-close"
-            aria-label="Close preview"
-            :disabled="saving"
+            class="ui-pill ui-icon pin-view-back"
+            aria-label="Close pin"
             autofocus
             @click="emit('close')"
         >
-            <GalleryIcon name="close" />
+            <GalleryIcon name="left" />
         </button>
-        <img
-            class="preview-image"
-            :src="currentUrl"
-            :alt="info?.title || 'Image preview'"
-        />
-        <div v-if="list.length > 1" class="preview-navigation">
+        <div class="pin-view-layout">
+            <div class="pin-view-main">
+                <PinSlideshow
+                    v-model="slide"
+                    :images="images"
+                    :title="info?.title ?? ''"
+                    fullscreen
+                    @open="openOriginal"
+                />
+            </div>
+            <aside class="pin-view-details">
+                <div v-if="loading" class="pin-loading" role="status">
+                    Loading…
+                </div>
+                <div v-if="error">
+                    <p class="form-error" role="alert">{{ error }}</p>
+                    <button class="ui-pill" type="button" @click="loadDetails">
+                        Try again
+                    </button>
+                </div>
+                <template v-if="info">
+                    <h1>{{ info.title || 'Untitled' }}</h1>
+                    <time :datetime="info.date">{{
+                        displayDate(info.date)
+                    }}</time>
+                    <div class="pin-view-tags">
+                        <span
+                            v-for="tag in info.tags"
+                            :key="tag.id"
+                            class="ui-pill ui-pill--static"
+                            >{{ tag.title }}</span
+                        >
+                    </div>
+                </template>
+            </aside>
+        </div>
+        <div class="pin-view-tools">
             <button
                 type="button"
                 class="ui-pill ui-icon"
-                aria-label="Previous image"
-                @click="step(-1)"
+                aria-label="Edit pin"
+                :disabled="loading || !info"
+                @click="editing = true"
             >
-                <GalleryIcon name="left" />
+                <GalleryIcon name="edit" />
             </button>
-            <span>{{ slide + 1 }} / {{ list.length }}</span>
             <button
                 type="button"
                 class="ui-pill ui-icon"
-                aria-label="Next image"
-                @click="step(1)"
+                aria-label="Open original photos"
+                :disabled="loading || !info?.images.length"
+                @click="openOriginal"
             >
-                <GalleryIcon name="right" />
+                <GalleryIcon name="expand" />
             </button>
         </div>
-        <p v-if="loading" class="preview-status" role="status">Loading…</p>
-        <p v-if="error" class="form-error" role="alert">{{ error }}</p>
-        <template v-if="info">
-            <form v-if="editing" class="preview-form" @submit.prevent="save">
-                <label for="pin-title">Title</label>
-                <textarea
-                    id="pin-title"
-                    v-model="title"
-                    rows="3"
-                    maxlength="5000"
-                    :disabled="saving"
-                ></textarea>
-                <label for="pin-date">Date</label>
-                <input
-                    id="pin-date"
-                    v-model="date"
-                    type="date"
-                    required
-                    :disabled="saving"
-                />
-                <fieldset :disabled="saving">
-                    <legend>Tags</legend>
-                    <label
-                        v-for="tag in tags"
-                        :key="tag.id"
-                        class="preview-tag-option"
-                        ><input
-                            v-model="tagIds"
-                            type="checkbox"
-                            :value="tag.id"
-                        />
-                        {{ tag.title }}</label
-                    >
-                </fieldset>
-                <div class="dialog-actions">
-                    <button
-                        type="button"
-                        class="ui-pill"
-                        :disabled="saving"
-                        @click="editing = false"
-                    >
-                        cancel</button
-                    ><button
-                        type="submit"
-                        class="ui-pill ui-pill--dark"
-                        :disabled="saving"
-                    >
-                        {{ saving ? 'saving…' : 'save' }}
-                    </button>
-                </div>
-            </form>
-            <template v-else>
-                <p v-if="info.title" class="preview-description">
-                    {{ info.title }}
-                </p>
-                <p class="preview-date">
-                    <time :datetime="info.date">{{ info.date }}</time>
-                </p>
-                <div class="preview-tags">
-                    <span v-for="tag in info.tags" :key="tag.id"
-                        >#{{
-                            tags.find((item) => item.id === tag.id)?.title ??
-                            tag.title
-                        }}</span
-                    >
-                </div>
-                <div v-if="confirmingDelete" class="preview-delete">
-                    <p>
-                        Delete this pin{{
-                            list.length > 1 ? ' and all its images' : ''
-                        }}?
-                    </p>
-                    <div class="dialog-actions">
-                        <button
-                            type="button"
-                            class="ui-pill"
-                            :disabled="saving"
-                            @click="confirmingDelete = false"
-                        >
-                            cancel</button
-                        ><button
-                            type="button"
-                            class="ui-pill ui-pill--dark"
-                            :disabled="saving"
-                            @click="remove"
-                        >
-                            {{ saving ? 'deleting…' : 'delete' }}
-                        </button>
-                    </div>
-                </div>
-                <div v-else class="dialog-actions">
-                    <button
-                        type="button"
-                        class="ui-pill"
-                        v-if="canEdit"
-                        @click="startEdit"
-                    >
-                        <GalleryIcon name="edit" />Edit</button
-                    ><button
-                        type="button"
-                        class="text-button"
-                        @click="confirmingDelete = true"
-                    >
-                        Delete
-                    </button>
-                </div>
-            </template>
-        </template>
-    </dialog>
+        <OriginalViewer
+            v-if="fullscreen && info"
+            :images="info.images"
+            :initial="slide"
+            :title="info.title ?? ''"
+            :native-fullscreen="ownsFullscreen"
+            @close="closeOriginal"
+        />
+        <PinEditor
+            v-if="editing && info"
+            :pin="info"
+            :tags="tags"
+            :limits="limits"
+            @close="editing = false"
+            @saved="saved"
+            @tag-updated="updateTag"
+            @deleted="removed"
+            @tag-created="
+                tags.push($event);
+                emit('tagCreated', $event);
+            "
+        />
+    </GalleryModal>
 </template>

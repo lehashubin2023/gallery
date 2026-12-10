@@ -1,0 +1,60 @@
+<script setup lang="ts">
+import GalleryIcon from './GalleryIcon.vue';
+import GalleryModal from './GalleryModal.vue';
+withDefaults(
+    defineProps<{
+        title: string;
+        confirmLabel?: string;
+        cancelLabel?: string;
+        busy?: boolean;
+        error?: string;
+    }>(),
+    {
+        confirmLabel: 'save',
+        cancelLabel: 'cancel',
+        busy: false,
+        error: '',
+    },
+);
+const emit = defineEmits<{ confirm: []; cancel: []; dismiss: [] }>();
+</script>
+<template>
+    <GalleryModal
+        class="confirm-dialog pin-confirm"
+        :label="title"
+        :busy="busy"
+        @close="emit('dismiss')"
+    >
+        <button
+            type="button"
+            class="ui-pill ui-icon dialog-close"
+            aria-label="Close confirmation"
+            :disabled="busy"
+            @click="emit('dismiss')"
+        >
+            <GalleryIcon name="close" />
+        </button>
+        <h2>{{ title }}</h2>
+        <slot />
+        <p v-if="error" class="form-error" role="alert">{{ error }}</p>
+        <div class="dialog-actions">
+            <button
+                type="button"
+                class="ui-pill"
+                :disabled="busy"
+                autofocus
+                @click="emit('cancel')"
+            >
+                {{ cancelLabel }}
+            </button>
+            <button
+                type="button"
+                class="ui-pill ui-pill--dark"
+                :disabled="busy"
+                @click="emit('confirm')"
+            >
+                {{ busy ? 'please wait…' : confirmLabel }}
+            </button>
+        </div>
+    </GalleryModal>
+</template>

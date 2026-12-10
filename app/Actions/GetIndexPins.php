@@ -15,7 +15,7 @@ class GetIndexPins
     {
         $direction = $filters['sort_by'] ?? 'desc';
 
-        return Pin::with(['tags', 'mainImage'])
+        return Pin::with(['mainImage', 'images'])
             ->whereHas('mainImage', function ($q) {
                 $q->where('is_minified', true);
             })

@@ -203,7 +203,7 @@ class PinStorageTest extends TestCase
             if (++$attempts === 1) {
                 throw new DeadlockException('Deadlock found when trying to get lock');
             }
-        }, 2);
+        });
 
         $this->assertSame(2, $attempts);
         $this->assertDatabaseCount('pins', 1);

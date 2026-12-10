@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import { imageRatio, masonryLayout } from '@/lib/gallery-layout';
 import type { GalleryPin } from '@/types/gallery';
+import PinSlideshow from './PinSlideshow.vue';
 
 const props = defineProps<{ pins: GalleryPin[] }>();
 const emit = defineEmits<{ open: [image: GalleryPin] }>();
@@ -10,7 +11,6 @@ const width = ref(0);
 const columns = ref(4);
 const gap = ref(20);
 const ratios = reactive<Record<string, number>>({});
-const failed = reactive<Record<string, boolean>>({});
 let observer: ResizeObserver | undefined;
 const layout = computed(() =>
     masonryLayout(
@@ -21,12 +21,18 @@ const layout = computed(() =>
     ),
 );
 
-function loaded(image: GalleryPin, event: Event) {
-    const target = event.target as HTMLImageElement;
-    ratios[image.minified_url] = imageRatio(
-        target.naturalWidth,
-        target.naturalHeight,
-    );
+const slides = reactive<Record<number, number>>({});
+function previewImages(pin: GalleryPin) {
+    return (pin.images?.length ? pin.images : [pin]).map((image) => ({
+        key: String(image.id),
+        previewUrl: image.minified_url,
+    }));
+}
+function loaded(pin: GalleryPin, ratio: number) {
+    // The cover determines masonry geometry even when another slide is shown.
+    if (!slides[pin.id]) {
+        ratios[pin.minified_url] = imageRatio(ratio, 1);
+    }
 }
 onMounted(() => {
     observer = new ResizeObserver(([entry]) => {
@@ -51,10 +57,9 @@ onBeforeUnmount(() => observer?.disconnect());
         :class="{ 'is-ready': width > 0 }"
         :style="width ? { height: `${layout.height}px` } : {}"
     >
-        <button
+        <div
             v-for="(image, index) in pins"
             :key="image.id"
-            type="button"
             class="image-card"
             :style="
                 width
@@ -65,19 +70,16 @@ onBeforeUnmount(() => observer?.disconnect());
                       }
                     : {}
             "
-            :aria-label="`Open image ${image.id}`"
-            @click="emit('open', image)"
         >
-            <img
-                v-if="!failed[image.minified_url]"
-                :src="image.minified_url"
-                alt=""
+            <PinSlideshow
+                v-model="slides[image.id]"
+                :images="previewImages(image)"
+                :open-label="`Open image ${image.id}`"
+                fit="cover"
                 :loading="index < 12 ? 'eager' : 'lazy'"
-                decoding="async"
-                @load="loaded(image, $event)"
-                @error="failed[image.minified_url] = true"
+                @loaded="loaded(image, $event)"
+                @open="emit('open', image)"
             />
-            <span v-else class="image-fallback">Image unavailable</span>
-        </button>
+        </div>
     </div>
 </template>

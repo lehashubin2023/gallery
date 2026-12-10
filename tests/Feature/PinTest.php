@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Pin;
 use App\Models\Tag;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -71,6 +72,30 @@ class PinTest extends TestCase
             $this->assertSame(array_slice($expected, 12), array_column($next->json('pins'), 'id'));
             $this->getJson(route('images.get-next', ['sort_by' => $direction, 'last' => $next->json('last')]))
                 ->assertExactJson(['pins' => [], 'last' => null]);
+        }
+    }
+
+    public function test_gallery_cards_include_ordered_previews_for_every_photo(): void
+    {
+        $pin = $this->pin();
+        $third = $pin->images()->create(['name' => 'third.jpg', 'position' => 3, 'is_minified' => false]);
+        $second = $pin->images()->create(['name' => 'second.jpg', 'position' => 2, 'is_minified' => true]);
+        $this->pin('Another card');
+        Model::preventLazyLoading();
+
+        try {
+            $this->get(route('home', ['sort_by' => 'asc']))->assertOk()->assertInertia(fn (Assert $page) => $page
+                ->has('pins.0.images', 3)
+                ->where('pins.0.images.1.id', $second->id)
+                ->where('pins.0.images.1.minified_url', $second->minified_url)
+                ->where('pins.0.images.2.id', $third->id)
+                ->where('pins.0.images.2.minified_url', $third->url));
+            $this->getJson(route('images.get-next', ['sort_by' => 'asc']))->assertOk()
+                ->assertJsonCount(3, 'pins.0.images')
+                ->assertJsonPath('pins.0.images.1.id', $second->id)
+                ->assertJsonPath('pins.0.images.2.minified_url', $third->url);
+        } finally {
+            Model::preventLazyLoading(false);
         }
     }
 

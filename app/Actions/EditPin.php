@@ -13,6 +13,6 @@ class EditPin
         DB::transaction(function () use ($pin, $editPinDto) {
             $pin->update($editPinDto->toArray());
             $pin->tags()->sync($editPinDto->tags);
-        }, 2);
+        });
     }
 }

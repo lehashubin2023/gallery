@@ -19,7 +19,9 @@ class ImageResource extends JsonResource
         return [
             'id' => $this->id,
             'position' => $this->position,
-            'minified_url' => $this->minified_url,
+            // TODO: Review — originals for fullscreen and a fallback while the preview is processing.
+            'url' => $this->url,
+            'minified_url' => $this->is_minified ? $this->minified_url : $this->url,
         ];
     }
 }

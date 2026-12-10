@@ -8,15 +8,13 @@ use Illuminate\Support\Facades\DB;
 
 class CreatePin
 {
-    public function exec(CreatePinDTO $createPinDto): ?Pin
+    public function exec(CreatePinDTO $createPinDto): Pin
     {
-        $pin = null;
-
-        DB::transaction(function () use ($createPinDto) {
+        return DB::transaction(function () use ($createPinDto) {
             $pin = Pin::create($createPinDto->toArray());
             $pin->tags()->sync($createPinDto->tags);
-        }, 2);
 
-        return $pin;
+            return $pin;
+        });
     }
 }

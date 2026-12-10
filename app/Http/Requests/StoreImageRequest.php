@@ -27,8 +27,9 @@ class StoreImageRequest extends FormRequest
             'date' => 'sometimes|required|date_format:Y-m-d',
             'tags' => 'sometimes|array|max:100',
             'tags.*' => 'integer|distinct|exists:tags,id',
-            'images' => 'required|array|min:1|max:10',
-            'images.*' => 'image|max:20480',
+            // TODO: Review — the limit is configured through PIN_IMAGE_LIMIT.
+            'images' => 'required|array|min:1|max:'.config('gallery.max_images_per_pin'),
+            'images.*' => 'image|max:'.config('gallery.max_image_size_kb'),
         ];
     }
 }

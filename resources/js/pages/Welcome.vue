@@ -13,6 +13,7 @@ import GalleryIcon from '@/components/gallery/GalleryIcon.vue';
 import GalleryTag from '@/components/gallery/GalleryTag.vue';
 import ImageGrid from '@/components/gallery/ImageGrid.vue';
 import PinViewer from '@/components/gallery/PinViewer.vue';
+import UploadPins from '@/components/gallery/UploadPins.vue';
 import { useGallery } from '@/composables/useGallery';
 import { galleryRequest } from '@/lib/gallery-api';
 import type {
@@ -46,8 +47,31 @@ const sortControl = ref<HTMLElement | null>(null);
 const sortTrigger = ref<HTMLButtonElement | null>(null);
 const searchInput = ref<HTMLInputElement | null>(null);
 const activePin = ref<GalleryPin | null>(null);
+const uploading = ref(false);
+function addTag(tag: Tag) {
+    if (!tags.value.some((item) => item.id === tag.id)) {
+        tags.value.push(tag);
+    }
+}
+function updateTag(tag: Tag) {
+    tags.value = tags.value.map((item) => (item.id === tag.id ? tag : item));
+}
 const sentinel = ref<HTMLElement | null>(null);
 const nearEnd = ref(false);
+const galleryContent = ref<HTMLElement>();
+const floatingMoveUp = ref(false);
+let contentObserver: ResizeObserver | undefined;
+let scrollFrame = 0;
+function updateMoveUp() {
+    cancelAnimationFrame(scrollFrame);
+    scrollFrame = requestAnimationFrame(() => {
+        const rect = galleryContent.value
+            ?.querySelector('.image-grid')
+            ?.getBoundingClientRect();
+        floatingMoveUp.value =
+            !!rect && rect.top < 0 && rect.bottom > window.innerHeight;
+    });
+}
 let pageObserver: IntersectionObserver | undefined;
 type TagAction =
     | { action: 'rename'; tag: Tag; title: string }
@@ -209,6 +233,15 @@ function loadAtEnd() {
 watch([busy, hasMore, nearEnd], () => void nextTick(loadAtEnd));
 onMounted(() => {
     document.addEventListener('pointerdown', outsideSort);
+    window.addEventListener('scroll', updateMoveUp, { passive: true });
+    window.addEventListener('resize', updateMoveUp);
+    contentObserver = new ResizeObserver(updateMoveUp);
+
+    if (galleryContent.value) {
+        contentObserver.observe(galleryContent.value);
+    }
+
+    updateMoveUp();
     pageObserver = new IntersectionObserver(
         ([entry]) => {
             nearEnd.value = entry.isIntersecting;
@@ -223,6 +256,10 @@ onMounted(() => {
 onBeforeUnmount(() => {
     document.removeEventListener('pointerdown', outsideSort);
     pageObserver?.disconnect();
+    contentObserver?.disconnect();
+    cancelAnimationFrame(scrollFrame);
+    window.removeEventListener('scroll', updateMoveUp);
+    window.removeEventListener('resize', updateMoveUp);
 });
 </script>
 
@@ -364,13 +401,17 @@ onBeforeUnmount(() => {
                 ><template v-else>{{ heading }}</template>
             </h1>
         </header>
-        <section class="gallery-content" aria-label="Images" :aria-busy="busy">
+        <section
+            ref="galleryContent"
+            class="gallery-content"
+            aria-label="Images"
+            :aria-busy="busy"
+        >
             <div class="gallery-toolbar">
                 <button
                     type="button"
                     class="ui-pill create-button"
-                    aria-disabled="true"
-                    title="Image upload is coming soon"
+                    @click="uploading = true"
                 >
                     <GalleryIcon name="plus" />Create new
                 </button>
@@ -433,6 +474,14 @@ onBeforeUnmount(() => {
                 <GalleryIcon name="up" />Move up
             </button>
         </footer>
+        <button
+            v-if="floatingMoveUp && pins.length"
+            type="button"
+            class="ui-pill move-up move-up--floating"
+            @click="moveUp"
+        >
+            <GalleryIcon name="up" />Move up
+        </button>
         <ConfirmTagAction
             v-if="pendingTagAction"
             :action="pendingTagAction.action"
@@ -442,10 +491,22 @@ onBeforeUnmount(() => {
             @cancel="closeTagAction"
             @confirm="confirmTagAction"
         />
+        <UploadPins
+            v-if="uploading"
+            :tags="tags"
+            :limits="upload_limits"
+            @close="uploading = false"
+            @saved="load(true)"
+            @tag-created="addTag"
+            @tag-updated="updateTag"
+        />
         <PinViewer
             v-if="activePin"
             :key="activePin.id"
             :pin="activePin"
+            :limits="upload_limits"
+            @tag-created="addTag"
+            @tag-updated="updateTag"
             @saved="load(true)"
             @close="activePin = null"
             @deleted="(id) => (pins = pins.filter((pin) => pin.id !== id))"

@@ -3,12 +3,18 @@ import { nextTick, ref } from 'vue';
 import type { Tag } from '@/types/gallery';
 import GalleryIcon from './GalleryIcon.vue';
 
-const props = defineProps<{
-    tag: Tag;
-    selected: boolean;
-    disabled?: boolean;
-    manageable?: boolean;
-}>();
+const props = withDefaults(
+    defineProps<{
+        tag: Tag;
+        selected: boolean;
+        disabled?: boolean;
+        manageable?: boolean;
+        removable?: boolean;
+        removeLabel?: string;
+        toggleLabel?: string;
+    }>(),
+    { removable: true },
+);
 const emit = defineEmits<{ toggle: []; rename: [title: string]; delete: [] }>();
 const editing = ref(false);
 const draft = ref('');
@@ -56,7 +62,10 @@ function finishEditing() {
 <template>
     <span
         class="gallery-tag"
-        :class="{ 'gallery-tag--manageable': manageable }"
+        :class="{
+            'gallery-tag--manageable': manageable,
+            'gallery-tag--removable': manageable && removable !== false,
+        }"
     >
         <input
             v-if="editing"
@@ -67,8 +76,9 @@ function finishEditing() {
                 width: `${Math.min(32, Math.max(3, draft.length)) + 4}ch`,
             }"
             aria-label="Rename tag"
-            @keydown.enter.prevent="finishEditing"
-            @keydown.esc.prevent="editing = false"
+            maxlength="255"
+            @keydown.enter.stop.prevent="finishEditing"
+            @keydown.esc.stop.prevent="editing = false"
             @blur="finishEditing"
         />
         <template v-else>
@@ -77,6 +87,7 @@ function finishEditing() {
                 class="ui-pill tag-button"
                 :class="{ 'is-selected': selected }"
                 :aria-pressed="selected"
+                :aria-label="toggleLabel"
                 :data-tag-id="tag.id"
                 :disabled="disabled"
                 :title="
@@ -91,12 +102,12 @@ function finishEditing() {
                 <span class="tag-title">{{ tag.title }}</span>
             </button>
             <button
-                v-if="manageable"
+                v-if="manageable && removable !== false"
                 type="button"
                 class="tag-delete"
                 :disabled="disabled"
-                :aria-label="`Delete tag ${tag.title}`"
-                :title="`Delete tag ${tag.title}`"
+                :aria-label="removeLabel ?? `Delete tag ${tag.title}`"
+                :title="removeLabel ?? `Delete tag ${tag.title}`"
                 @click.stop="emit('delete')"
             >
                 <GalleryIcon name="close" />

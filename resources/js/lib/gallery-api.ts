@@ -11,7 +11,9 @@ export async function galleryRequest<T = void>(
                 document.querySelector<HTMLMetaElement>(
                     'meta[name="csrf-token"]',
                 )?.content ?? '',
-            ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+            ...(options.body && !(options.body instanceof FormData)
+                ? { 'Content-Type': 'application/json' }
+                : {}),
             ...options.headers,
         },
     });

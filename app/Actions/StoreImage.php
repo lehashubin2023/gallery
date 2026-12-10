@@ -25,6 +25,7 @@ class StoreImage
             'name' => $name,
             'position' => $position,
         ]);
+        // TODO: Review — DeleteImageFiles expects a list of image file descriptors.
         DB::afterRollBack(fn () => DeleteImageFiles::dispatchSync([
             ['name' => $name, 'minified_name' => $image->minified_name],
         ]));

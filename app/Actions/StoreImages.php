@@ -22,6 +22,6 @@ class StoreImages
             foreach (array_values($uploadedImages) as $index => $image) {
                 $this->storeImage->exec($image, $pin, $index + 1);
             }
-        }, 2);
+        });
     }
 }
