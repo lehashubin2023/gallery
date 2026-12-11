@@ -54,29 +54,23 @@ test('short groups keep the active dot full size and six-photo groups still tape
     }
 });
 
-test('pointer position shows navigation in the image area and the exit button at the top', () => {
+test('pointer position controls navigation only; the exit hint is independent', () => {
     assert.deepEqual(viewerControlsAt(40, 1080), {
         controls: true,
-        hint: true,
     });
     assert.deepEqual(viewerControlsAt(540, 1080), {
         controls: true,
-        hint: false,
     });
     assert.deepEqual(viewerControlsAt(999, 1080), {
         controls: true,
-        hint: false,
     });
     assert.deepEqual(viewerControlsAt(1060, 1080), {
         controls: false,
-        hint: false,
     });
     assert.deepEqual(viewerControlsAt(400, 420), {
         controls: false,
-        hint: false,
     });
     assert.deepEqual(viewerControlsAt(385, 420), {
         controls: true,
-        hint: false,
     });
 });

@@ -76,6 +76,7 @@ onBeforeUnmount(() => observer?.disconnect());
                 :images="previewImages(image)"
                 :open-label="`Open image ${image.id}`"
                 fit="cover"
+                :arrows="false"
                 :loading="index < 12 ? 'eager' : 'lazy'"
                 @loaded="loaded(image, $event)"
                 @open="emit('open', image)"

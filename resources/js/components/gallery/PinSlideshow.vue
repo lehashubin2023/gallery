@@ -7,6 +7,7 @@ const props = withDefaults(
         title?: string;
         fullscreen?: boolean;
         loop?: boolean;
+        arrows?: boolean;
         fit?: 'contain' | 'cover';
         openLabel?: string;
         loading?: 'eager' | 'lazy';
@@ -15,6 +16,7 @@ const props = withDefaults(
         title: '',
         fullscreen: false,
         loop: true,
+        arrows: true,
         fit: 'contain',
         openLabel: '',
         loading: 'eager',
@@ -68,6 +70,22 @@ const visibleDots = computed(() =>
         key: props.images[dot.index].key,
     })),
 );
+const imageHovered = ref(false);
+function pointerMoved(event: PointerEvent) {
+    if (!frame.value || event.pointerType === 'touch') {
+        return;
+    }
+
+    const rect = frame.value.getBoundingClientRect();
+    const imageHeight = Math.min(rect.height, rect.width / ratio.value);
+    const y = event.clientY - rect.top;
+    const x = event.clientX - rect.left;
+    imageHovered.value =
+        x >= imageInset.value &&
+        x <= rect.width - imageInset.value &&
+        y >= (rect.height - imageHeight) / 2 &&
+        y <= (rect.height + imageHeight) / 2;
+}
 const startX = ref(0);
 function step(direction: number) {
     if (props.images.length > 1) {
@@ -99,6 +117,9 @@ function touchend(event: TouchEvent) {
     <div
         ref="frame"
         class="pin-slideshow"
+        :class="{ 'is-image-hovered': imageHovered }"
+        @pointermove="pointerMoved"
+        @pointerleave="imageHovered = false"
         :style="{ '--image-inset': `${imageInset}px` }"
         tabindex="0"
         role="region"
@@ -136,7 +157,7 @@ function touchend(event: TouchEvent) {
         </button>
         <template v-if="images.length > 1">
             <button
-                v-if="loop || slide > 0"
+                v-if="arrows && (loop || slide > 0)"
                 type="button"
                 class="ui-pill ui-icon slide-arrow slide-arrow--previous"
                 aria-label="Previous photo"
@@ -150,7 +171,7 @@ function touchend(event: TouchEvent) {
                 />
             </button>
             <button
-                v-if="loop || slide < images.length - 1"
+                v-if="arrows && (loop || slide < images.length - 1)"
                 type="button"
                 class="ui-pill ui-icon slide-arrow slide-arrow--next"
                 aria-label="Next photo"
@@ -176,6 +197,9 @@ function touchend(event: TouchEvent) {
                 >
                     <img
                         class="slide-dot-art"
+                        :class="{
+                            'slide-dot-art--inactive': slide !== dot.index,
+                        }"
                         :src="
                             slide === dot.index
                                 ? '/design-assets/figma/dot-active.svg'

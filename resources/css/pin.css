@@ -95,7 +95,8 @@
     top: 50%;
     transform: translateY(-50%);
     opacity: 0;
-    background: linear-gradient(180deg, #f2f3f4b3 5.952%, #e4e5e6b3 122.62%);
+    pointer-events: none;
+    background: linear-gradient(180deg, #f2f3f4b3 -5.952%, #e4e5e6b3 122.62%);
     backdrop-filter: blur(20px);
     transition: opacity 0.6s ease-out;
     z-index: 1;
@@ -106,9 +107,10 @@
 .slide-arrow--next {
     right: calc(var(--image-inset, 0px) + 24px);
 }
-.pin-slideshow:hover .slide-arrow,
-.pin-slideshow:focus-within .slide-arrow {
+.pin-slideshow.is-image-hovered .slide-arrow,
+.pin-slideshow:has(:focus-visible) .slide-arrow {
     opacity: 1;
+    pointer-events: auto;
 }
 .pin-view-main .slide-dots {
     bottom: -43px;
@@ -222,7 +224,8 @@
     flex: 1;
     min-height: 0;
     overflow: auto;
-    padding: 0 0 8px;
+    padding: 16px 16px 24px;
+    margin: -16px -16px 0;
 }
 .panel-back {
     position: absolute;
@@ -343,7 +346,7 @@
     width: 100%;
     border: 0;
     border-radius: 0;
-    padding: 3px 0 6px;
+    padding: 0;
     background: transparent;
     color: #404040;
 }
@@ -351,7 +354,8 @@
     font-family: var(--font-display);
     height: 48px;
     font-size: 20px;
-    line-height: 1.1;
+    line-height: 1;
+    display: block;
     resize: none;
     min-height: 48px;
     max-height: 150px;
@@ -373,10 +377,11 @@
     gap: 8px;
     max-height: none;
     overflow-y: visible;
-    padding: 0 8px 8px 0;
+    padding: 16px 24px 24px 16px;
+    margin: -16px -16px -16px;
 }
 .editor-tag-list.is-expanded {
-    max-height: 176px;
+    max-height: 208px;
     overflow-y: auto;
 }
 .editor-more-tags.ui-pill {
@@ -401,9 +406,10 @@
     line-height: 18px;
 }
 .editor-tag .tag-button.is-selected {
-    background: var(--ui-surface);
+    --control-top: #e5e5e533;
+    --control-bottom: #7f7f7f33;
     box-shadow: var(--ui-shadow);
-    padding-right: 28px;
+    padding-right: 42px;
 }
 .editor-tag.gallery-tag--removable .tag-title {
     transform: none;
@@ -411,7 +417,7 @@
 .editor-tag.gallery-tag--removable .tag-delete {
     opacity: 1;
     pointer-events: auto;
-    right: 5px;
+    right: 14px;
 }
 .editor-tag .tag-delete {
     width: 22px;
@@ -850,4 +856,58 @@
     position: absolute;
     top: -2.9px;
     left: -9.9px;
+}
+
+/* Inline editors share identical text baselines and boxes with their display state. */
+.inline-title,
+.editor-name {
+    height: 48px;
+    min-height: 48px;
+    line-height: 20px;
+    padding: 0;
+}
+.inline-display:not(.editor-name),
+.inline-date {
+    height: 34px;
+    min-height: 34px;
+    line-height: 26px;
+    padding: 0;
+}
+.edit-field-button {
+    width: 20px;
+    height: 20px;
+    padding: 3px;
+    vertical-align: top;
+}
+.editor-tag .tag-delete {
+    right: 14px;
+    width: 18px;
+    height: 22px;
+}
+.editor-tag .tag-delete .gallery-icon-asset {
+    width: 14px;
+    height: 14px;
+}
+.editor-tag .tag-button.is-selected:hover {
+    --control-top: #ffffff33;
+    --control-bottom: #c2c2c233;
+}
+.pin-slideshow .slide-dot-art {
+    object-fit: contain;
+    overflow: visible;
+    border-radius: 0;
+}
+.pin-slideshow .slide-dot-art--inactive {
+    transform: scale(0.875);
+}
+.original-hint {
+    transition:
+        transform 0.8s ease-out,
+        opacity 0.8s ease-out,
+        visibility 0.8s !important;
+}
+@media (hover: none) {
+    .slide-arrow {
+        pointer-events: auto;
+    }
 }

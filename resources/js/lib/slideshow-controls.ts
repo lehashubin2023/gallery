@@ -38,6 +38,5 @@ export function viewerControlsAt(pointerY: number, height: number) {
 
     return {
         controls,
-        hint: controls && pointerY <= Math.min(160, height * 0.2),
     };
 }

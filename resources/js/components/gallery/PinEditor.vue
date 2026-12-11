@@ -102,7 +102,11 @@ async function measureTags() {
         const nodes = [
             ...list.querySelectorAll<HTMLElement>('[data-editor-tag]'),
         ];
-        const width = list.clientWidth - 8;
+        const style = getComputedStyle(list);
+        const width =
+            list.clientWidth -
+            parseFloat(style.paddingLeft) -
+            parseFloat(style.paddingRight);
         let row = 1;
         let used = 0;
         const widths = nodes.map((node) => node.offsetWidth);
@@ -219,9 +223,9 @@ async function editField(field: 'title' | 'date') {
     await nextTick();
 
     if (field === 'title') {
-        titleInput.value?.focus();
+        titleInput.value?.focus({ preventScroll: true });
     } else {
-        dateInput.value?.focus();
+        dateInput.value?.focus({ preventScroll: true });
     }
 }
 async function close() {
@@ -554,7 +558,7 @@ onBeforeUnmount(() => {
                                 maxlength="5000"
                                 :disabled="busy"
                                 @blur="editingTitle = false"
-                                @keydown.esc.stop="editingTitle = false"
+                                @keydown.esc.stop.prevent="editingTitle = false"
                             ></textarea>
                             <div v-else class="inline-display editor-name">
                                 <span>{{ title || 'Untitled' }}</span

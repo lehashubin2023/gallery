@@ -24,7 +24,24 @@ const paths = {
 };
 </script>
 <template>
+    <img
+        v-if="name === 'up' || name === 'expand' || name === 'close'"
+        class="gallery-icon-asset"
+        :class="'gallery-icon-asset--' + name"
+        :src="
+            '/design-assets/figma/' +
+            (name === 'up'
+                ? 'move-up'
+                : name === 'expand'
+                  ? 'expand'
+                  : 'tag-close') +
+            '.svg'
+        "
+        alt=""
+        aria-hidden="true"
+    />
     <svg
+        v-else
         :viewBox="name === 'edit' ? '0 0 15 15' : '0 0 24 24'"
         fill="none"
         stroke="currentColor"

@@ -12,7 +12,8 @@ const props = defineProps<{
 const emit = defineEmits<{ close: [] }>();
 const slide = ref(props.initial);
 const visible = ref(false);
-const showHint = ref(true);
+const showHint = ref(false);
+let hintFrame = 0;
 let hintTimer: ReturnType<typeof setTimeout>;
 const images = computed(() =>
     props.images.map((image) => ({
@@ -25,11 +26,9 @@ function pointerMoved(event: PointerEvent) {
         return;
     }
 
-    clearTimeout(hintTimer);
     const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
     const state = viewerControlsAt(event.clientY - rect.top, rect.height);
     visible.value = state.controls;
-    showHint.value = state.hint;
 }
 function pointerDown(event: PointerEvent) {
     if (event.pointerType !== 'touch') {
@@ -46,20 +45,14 @@ function pointerDown(event: PointerEvent) {
         return;
     }
 
-    clearTimeout(hintTimer);
     visible.value = !visible.value;
-    showHint.value = visible.value;
 }
 function hideControls() {
-    clearTimeout(hintTimer);
     visible.value = false;
-    showHint.value = false;
 }
 function keyboardControls(event: KeyboardEvent) {
     if (['Tab', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
-        clearTimeout(hintTimer);
         visible.value = true;
-        showHint.value = true;
     }
 }
 function keydown(event: KeyboardEvent) {
@@ -75,15 +68,20 @@ function keydown(event: KeyboardEvent) {
     }
 }
 onMounted(() => {
-    if (window.matchMedia('(hover: none)').matches) {
-        visible.value = true;
-    } else {
-        hintTimer = setTimeout(() => {
-            showHint.value = false;
-        }, 1200);
-    }
+    visible.value = window.matchMedia('(hover: none)').matches;
+    hintFrame = requestAnimationFrame(() => {
+        hintFrame = requestAnimationFrame(() => {
+            showHint.value = true;
+            hintTimer = setTimeout(() => {
+                showHint.value = false;
+            }, 1200);
+        });
+    });
 });
-onBeforeUnmount(() => clearTimeout(hintTimer));
+onBeforeUnmount(() => {
+    clearTimeout(hintTimer);
+    cancelAnimationFrame(hintFrame);
+});
 </script>
 <template>
     <GalleryModal

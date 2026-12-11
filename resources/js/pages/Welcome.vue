@@ -175,10 +175,6 @@ function requestRename(tag: Tag, title: string) {
     pendingTagAction.value = { action: 'rename', tag, title };
     tagError.value = '';
 }
-function requestDelete(tag: Tag) {
-    pendingTagAction.value = { action: 'delete', tag };
-    tagError.value = '';
-}
 function closeTagAction() {
     const id = pendingTagAction.value?.tag.id;
     pendingTagAction.value = null;
@@ -334,11 +330,11 @@ onBeforeUnmount(() => {
                         :key="tag.id"
                         :tag="tag"
                         manageable
+                        :removable="false"
                         :selected="selectedTags.includes(tag.id)"
                         :disabled="tagSaving"
                         @toggle="toggleTag(tag.id)"
                         @rename="requestRename(tag, $event)"
-                        @delete="requestDelete(tag)"
                     />
                     <button
                         v-if="tags.length > 16"

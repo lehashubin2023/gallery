@@ -14,20 +14,13 @@ let syncedScrollTop = 0;
 function measure() {
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
-        const grid = props.content?.querySelector('.image-grid');
-        const rect = grid?.getBoundingClientRect();
         scrollRange.value = Math.max(
             0,
             document.documentElement.scrollHeight - window.innerHeight,
         );
-        top.value = Math.max(16, (rect?.top ?? 0) - 4);
-        left.value = Math.min(window.innerWidth - 18, (rect?.right ?? 0) + 15);
-        height.value = rect
-            ? Math.max(
-                  0,
-                  Math.min(window.innerHeight - 16, rect.bottom) - top.value,
-              )
-            : 0;
+        top.value = 0;
+        left.value = window.innerWidth - 10;
+        height.value = window.innerHeight;
 
         // The narrow native scroll area has the same range as the page.
         // Its own scrollbar keeps mouse dragging and keyboard scrolling native.
