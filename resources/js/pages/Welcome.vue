@@ -49,6 +49,29 @@ const sortTrigger = ref<HTMLButtonElement | null>(null);
 const searchInput = ref<HTMLInputElement | null>(null);
 const activePin = ref<GalleryPin | null>(null);
 const uploading = ref(false);
+const tagList = ref<HTMLElement>();
+let tagAnimation: Animation | undefined;
+async function toggleExpanded() {
+    const element = tagList.value;
+    const before = element?.getBoundingClientRect().height;
+    tagAnimation?.cancel();
+    expanded.value = !expanded.value;
+    await nextTick();
+
+    if (
+        !element ||
+        before === undefined ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+        return;
+    }
+
+    const after = element.getBoundingClientRect().height;
+    tagAnimation = element.animate(
+        [{ height: before + 'px' }, { height: after + 'px' }],
+        { duration: 600, easing: 'ease-in-out' },
+    );
+}
 function addTag(tag: Tag) {
     if (!tags.value.some((item) => item.id === tag.id)) {
         tags.value.push(tag);
@@ -255,6 +278,7 @@ onMounted(() => {
     }
 });
 onBeforeUnmount(() => {
+    tagAnimation?.cancel();
     document.removeEventListener('pointerdown', outsideSort);
     pageObserver?.disconnect();
     contentObserver?.disconnect();
@@ -300,6 +324,7 @@ onBeforeUnmount(() => {
             </form>
             <div class="filter-row">
                 <div
+                    ref="tagList"
                     id="gallery-tags"
                     class="tag-list"
                     aria-label="Filter by tags"
@@ -321,7 +346,7 @@ onBeforeUnmount(() => {
                         class="ui-pill more-button"
                         :aria-expanded="expanded"
                         aria-controls="gallery-tags"
-                        @click="expanded = !expanded"
+                        @click="toggleExpanded"
                     >
                         {{
                             expanded ? 'Show less' : `+${tags.length - 16} more`

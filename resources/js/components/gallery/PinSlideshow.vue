@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue';
 import { slideshowDots } from '@/lib/slideshow-controls';
-import GalleryIcon from './GalleryIcon.vue';
 const props = withDefaults(
     defineProps<{
         images: { key: string; previewUrl: string }[];
@@ -119,18 +118,21 @@ function touchend(event: TouchEvent) {
             "
             @click="emit('open', slide)"
         >
-            <img
-                v-if="!failed"
-                :src="current.previewUrl"
-                :alt="title || `Photo ${slide + 1}`"
-                :style="{ objectFit: fit }"
-                :loading="loading"
-                decoding="async"
-                draggable="false"
-                @load="loaded"
-                @error="failed = true"
-            />
-            <span v-else class="image-fallback">Image unavailable</span>
+            <Transition name="slide-fade">
+                <img
+                    v-if="!failed"
+                    :key="current.key"
+                    :src="current.previewUrl"
+                    :alt="title || `Photo ${slide + 1}`"
+                    :style="{ objectFit: fit }"
+                    :loading="loading"
+                    decoding="async"
+                    draggable="false"
+                    @load="loaded"
+                    @error="failed = true"
+                />
+                <span v-else class="image-fallback">Image unavailable</span>
+            </Transition>
         </button>
         <template v-if="images.length > 1">
             <button
@@ -140,7 +142,12 @@ function touchend(event: TouchEvent) {
                 aria-label="Previous photo"
                 @click="step(-1)"
             >
-                <GalleryIcon name="left" />
+                <img
+                    class="slide-arrow-art"
+                    src="/design-assets/figma/slider-left.svg"
+                    alt=""
+                    aria-hidden="true"
+                />
             </button>
             <button
                 v-if="loop || slide < images.length - 1"
@@ -149,7 +156,12 @@ function touchend(event: TouchEvent) {
                 aria-label="Next photo"
                 @click="step(1)"
             >
-                <GalleryIcon name="right" />
+                <img
+                    class="slide-arrow-art"
+                    src="/design-assets/figma/slider-right.svg"
+                    alt=""
+                    aria-hidden="true"
+                />
             </button>
             <div class="slide-dots" aria-label="Choose photo">
                 <button
@@ -162,13 +174,20 @@ function touchend(event: TouchEvent) {
                     :aria-current="slide === dot.index ? 'true' : undefined"
                     @click="slide = dot.index"
                 >
-                    <span
-                        :style="{
-                            width: `${dot.size}px`,
-                            height: `${dot.size}px`,
-                        }"
+                    <img
+                        class="slide-dot-art"
+                        :src="
+                            slide === dot.index
+                                ? '/design-assets/figma/dot-active.svg'
+                                : dot.size === 8
+                                  ? '/design-assets/figma/dot-small.svg'
+                                  : dot.size === 11
+                                    ? '/design-assets/figma/dot-medium.svg'
+                                    : '/design-assets/figma/dot.svg'
+                        "
+                        alt=""
                         aria-hidden="true"
-                    ></span>
+                    />
                 </button>
             </div>
         </template>

@@ -8,15 +8,15 @@
     margin: 0;
     border-radius: 0;
     background:
-        linear-gradient(#dededd, transparent 160px),
-        linear-gradient(0deg, #dededd, transparent 260px),
+        linear-gradient(#c3c3c380, #f8f9fa00 156px),
+        linear-gradient(0deg, #c3c3c380, #f8f9fa00 318px),
         var(--page-background);
 }
 .pin-view-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(240px, 25.2%);
-    gap: 1.35vw;
-    padding: 10.2svh 3% 14svh 6.8%;
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 22.708333vw);
+    gap: 20px;
+    padding: 10.2svh 3% 14svh 6.458333%;
     min-height: 100%;
 }
 .pin-view-back,
@@ -29,9 +29,9 @@
     z-index: 2;
 }
 .pin-view-tools {
-    top: calc(80svh - 102px);
+    top: calc(10.2svh + 66svh - 60px);
     display: grid;
-    gap: 12px;
+    gap: 14px;
 }
 .pin-view-main {
     min-width: 0;
@@ -42,8 +42,8 @@
 .pin-view-details h1 {
     font-family: var(--font-display);
     font-weight: 400;
-    font-size: clamp(26px, 2.083vw, 40px);
-    line-height: 1.02;
+    font-size: clamp(26px, 2.03125vw, 39px);
+    line-height: 1.0173;
     letter-spacing: 0;
     overflow-wrap: anywhere;
     white-space: pre-wrap;
@@ -95,9 +95,9 @@
     top: 50%;
     transform: translateY(-50%);
     opacity: 0;
-    background-color: rgb(235 235 233 / 75%);
-    backdrop-filter: blur(8px);
-    transition: opacity 0.2s;
+    background: linear-gradient(180deg, #f2f3f4b3 5.952%, #e4e5e6b3 122.62%);
+    backdrop-filter: blur(20px);
+    transition: opacity 0.6s ease-out;
     z-index: 1;
 }
 .slide-arrow--previous {
@@ -111,11 +111,9 @@
     opacity: 1;
 }
 .pin-view-main .slide-dots {
-    bottom: -44px;
+    bottom: -43px;
     background: var(--ui-surface);
-    box-shadow:
-        var(--ui-shadow),
-        inset 0 0 0 1px rgb(255 255 255 / 65%);
+    box-shadow: var(--ui-shadow);
 }
 .slide-dots {
     position: absolute;
@@ -127,34 +125,20 @@
     align-items: center;
     flex-wrap: nowrap;
     max-width: 85%;
-    gap: 3px;
+    gap: 4px;
     padding: 4px 16px;
-    border-radius: 24px;
-    background: rgb(243 243 243 / 62%);
-    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    background: #f8f9fa99;
 }
 .slide-dots button {
     display: grid;
     place-items: center;
     flex: 0 0 var(--dot-size);
     width: var(--dot-size);
-    height: 16px;
+    height: 15px;
     border: 0;
     padding: 0;
     background: transparent;
-}
-.slide-dots button span {
-    display: block;
-    border-radius: 50%;
-    background: #939392;
-    transition:
-        width 0.1s,
-        height 0.1s,
-        background-color 0.1s;
-}
-.slide-dots .is-current span {
-    background: #f7f8fa;
-    box-shadow: 0 1px 3px #888;
 }
 .ui-dialog.original-viewer {
     inset: 0;
@@ -164,7 +148,7 @@
     max-width: none;
     max-height: none;
     border-radius: 0;
-    background: #3e3e3d;
+    background: #404040;
     overflow: hidden;
 }
 .ui-dialog.original-viewer .pin-slideshow {
@@ -198,7 +182,7 @@
     background: rgb(247 248 250 / 65%);
     backdrop-filter: blur(10px);
     font-size: 15px;
-    line-height: 20px;
+    line-height: 18px;
     white-space: nowrap;
 }
 .ui-dialog.original-viewer .slide-arrow,
@@ -208,8 +192,8 @@
     visibility: hidden;
     pointer-events: none;
     transition:
-        opacity 0.2s,
-        visibility 0.2s;
+        opacity 0.6s ease-out,
+        visibility 0.6s;
 }
 .ui-dialog.original-viewer.controls-visible .slide-arrow,
 .ui-dialog.original-viewer.controls-visible .slide-dots,
@@ -219,15 +203,15 @@
     pointer-events: auto;
 }
 .original-hint:focus-visible {
-    outline: 2px solid #f7f8fa;
+    outline: 2px solid #f8f9fa;
     outline-offset: 3px;
 }
 .ui-dialog.pin-editor {
     width: min(1026px, calc(100% - 48px));
     height: min(642px, calc(100svh - 48px));
     margin: auto;
-    padding: 31px 99px 66px;
-    border: 1px solid #d5d5d4;
+    padding: 32px 98px 65px;
+    border: 1px solid #d9d9d9;
     overflow: hidden;
 }
 .ui-dialog.pin-editor[open] {
@@ -242,13 +226,13 @@
 }
 .panel-back {
     position: absolute;
-    left: 34px;
-    top: 35px;
+    left: 32px;
+    top: 32px;
     z-index: 2;
 }
 .pin-editor-layout {
     display: grid;
-    grid-template-columns: minmax(0, 262px) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 263px) minmax(0, 1fr);
     gap: 20px;
 }
 .editor-photos {
@@ -268,23 +252,23 @@
     width: auto;
     height: auto;
     max-width: 100%;
-    max-height: 392px;
+    max-height: 394px;
     border-radius: inherit;
     box-shadow: 0 3px 4px rgb(0 0 0 / 14%);
 }
 .editor-thumbnails {
     display: flex;
     gap: 8px;
-    margin-top: 14px;
+    margin-top: 12px;
 }
 .photo-thumbnail {
     width: 60px;
     height: 60px;
     min-width: 0;
     flex: 0 1 60px;
-    border: 1px solid #d5d5d4;
+    border: 1px solid #d9d9d9;
     border-radius: 2px;
-    background: linear-gradient(#f7f8fa, #e1e1e0);
+    background: linear-gradient(#f8f9fa, #e1e1e0);
     padding: 0;
     overflow: hidden;
     box-shadow: 0 3px 4px rgb(0 0 0 / 10%);
@@ -299,7 +283,7 @@
     align-items: center;
     justify-content: center;
     color: var(--ui-text);
-    font-size: 16px;
+    font-size: 15px;
 }
 .editor-fields {
     min-width: 0;
@@ -313,11 +297,11 @@
     color: var(--ui-text);
     font-size: 15px;
     line-height: 18px;
-    margin: 0 0 8px;
+    margin: 0 0 10px;
 }
 .inline-display {
     min-height: 34px;
-    font-size: 16px;
+    font-size: 15px;
     line-height: 1.25;
     color: var(--ui-text);
     overflow-wrap: anywhere;
@@ -328,7 +312,7 @@
     font-size: 20px;
     line-height: 1;
     letter-spacing: 0;
-    color: #424240;
+    color: #404040;
     max-height: 100px;
     overflow: auto;
 }
@@ -361,7 +345,7 @@
     border-radius: 0;
     padding: 3px 0 6px;
     background: transparent;
-    color: #424240;
+    color: #404040;
 }
 .inline-title {
     font-family: var(--font-display);
@@ -376,7 +360,7 @@
     display: block;
     width: 11ch;
     min-height: 34px;
-    font-size: 16px;
+    font-size: 15px;
     line-height: 1.25;
 }
 .editor-tag-field {
@@ -398,10 +382,11 @@
 .editor-more-tags.ui-pill {
     color: #626262;
     min-height: 36px;
-    padding: 5px 18px;
-    font-size: 16px;
+    padding: 8px 18px;
+    line-height: 18px;
+    font-size: 15px;
     white-space: nowrap;
-    opacity: 0.48;
+    opacity: 0.5;
 }
 .editor-more-tags:hover,
 .editor-more-tags:focus-visible {
@@ -409,10 +394,11 @@
 }
 .editor-tag .ui-pill,
 .editor-new-tag.ui-pill {
-    font-size: 16px;
+    font-size: 15px;
     min-height: 36px;
     max-width: 100%;
-    padding: 5px 18px;
+    padding: 8px 18px;
+    line-height: 18px;
 }
 .editor-tag .tag-button.is-selected {
     background: var(--ui-surface);
@@ -437,7 +423,7 @@
     height: 14px;
 }
 .editor-tag--available {
-    opacity: 0.48;
+    opacity: 0.5;
     transition: opacity 0.1s;
 }
 .editor-tag--available:hover,
@@ -446,8 +432,9 @@
 }
 .create-tag-button.ui-pill {
     min-height: 36px;
-    font-size: 16px;
-    padding: 5px 18px;
+    font-size: 15px;
+    padding: 8px 18px;
+    line-height: 18px;
     margin-top: 20px;
     gap: 3px;
 }
@@ -661,7 +648,7 @@
     margin-left: 8px;
 }
 .dropzone-prompt .form-error {
-    font-size: 16px;
+    font-size: 15px;
     letter-spacing: normal;
     margin-top: 24px;
     max-width: 450px;
@@ -698,7 +685,7 @@
         left: 18px;
     }
     .pin-editor-layout {
-        grid-template-columns: minmax(0, 262px) minmax(0, 1fr);
+        grid-template-columns: minmax(0, 263px) minmax(0, 1fr);
     }
     .pin-view-layout {
         grid-template-columns: minmax(0, 1fr) minmax(210px, 28%);
@@ -793,4 +780,74 @@
         margin-top: 0;
         margin-bottom: 20px;
     }
+}
+
+.pin-view-main .slide-dots::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: var(--ui-border);
+    mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+}
+.slide-image-button {
+    position: relative;
+}
+.slide-fade-enter-active,
+.slide-fade-leave-active {
+    transition: opacity 0.2s ease-out;
+}
+.slide-fade-leave-active {
+    position: absolute;
+    inset: 0;
+}
+.slide-fade-enter-from,
+.slide-fade-leave-to {
+    opacity: 0;
+}
+.original-hint {
+    transform: translate(-50%, -120px);
+    transition:
+        transform 0.8s ease-out,
+        opacity 0.8s ease-out !important;
+}
+.hint-visible .original-hint {
+    transform: translate(-50%, 0);
+}
+
+/* Exported Figma assets include their shadow outside the control bounds. */
+.pin-slideshow .slide-arrow {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+}
+.pin-slideshow .slide-arrow::after {
+    content: none;
+}
+.pin-slideshow .slide-arrow-art {
+    position: absolute;
+    top: -2.9px;
+    left: -9.9px;
+    width: 65.8px;
+    height: 65.8px;
+    max-width: none;
+}
+.slide-dots button {
+    position: relative;
+}
+.pin-slideshow .slide-dot-art {
+    width: auto;
+    height: auto;
+    max-width: none;
+}
+.pin-slideshow .is-current .slide-dot-art {
+    position: absolute;
+    top: -2.9px;
+    left: -9.9px;
 }

@@ -80,7 +80,7 @@ onMounted(() => {
     } else {
         hintTimer = setTimeout(() => {
             showHint.value = false;
-        }, 2500);
+        }, 1200);
     }
 });
 onBeforeUnmount(() => clearTimeout(hintTimer));

@@ -13,19 +13,19 @@ export function slideshowDots(count: number, current: number) {
 
     return Array.from({ length: end - start }, (_, offset) => {
         const index = start + offset;
-        let size = 16;
+        let size = 15;
 
         if (index !== active) {
             if (leftTaper && offset === 0) {
-                size = leftTaper === 1 ? 12 : 8;
+                size = leftTaper === 1 ? 11 : 8;
             } else if (leftTaper === 2 && offset === 1) {
-                size = 12;
+                size = 11;
             }
 
             if (rightTaper && index === end - 1) {
                 size = 8;
             } else if (rightTaper && index === end - 2) {
-                size = 12;
+                size = 11;
             }
         }
 

@@ -7,16 +7,16 @@ import {
 
 test('ten-photo indicators match the start, middle and end states in the design', () => {
     const expected = [
-        [16, 16, 16, 16, 12, 8],
-        [16, 16, 16, 16, 12, 8],
-        [16, 16, 16, 16, 12, 8],
-        [16, 16, 16, 16, 12, 8],
-        [12, 16, 16, 16, 12, 8],
-        [8, 12, 16, 16, 12, 8],
-        [8, 12, 16, 16, 12, 8],
-        [8, 12, 16, 16, 16, 16],
-        [8, 12, 16, 16, 16, 16],
-        [8, 12, 16, 16, 16, 16],
+        [15, 15, 15, 15, 11, 8],
+        [15, 15, 15, 15, 11, 8],
+        [15, 15, 15, 15, 11, 8],
+        [15, 15, 15, 15, 11, 8],
+        [11, 15, 15, 15, 11, 8],
+        [8, 11, 15, 15, 11, 8],
+        [8, 11, 15, 15, 11, 8],
+        [8, 11, 15, 15, 15, 15],
+        [8, 11, 15, 15, 15, 15],
+        [8, 11, 15, 15, 15, 15],
     ];
     expected.forEach((sizes, active) => {
         assert.deepEqual(
@@ -30,21 +30,21 @@ test('short groups keep the active dot full size and six-photo groups still tape
     assert.deepEqual(slideshowDots(0, 0), []);
     assert.deepEqual(
         slideshowDots(2, 0).map((dot) => dot.size),
-        [16, 16],
+        [15, 15],
     );
     assert.deepEqual(
         slideshowDots(6, 0).map((dot) => dot.size),
-        [16, 16, 16, 16, 12, 8],
+        [15, 15, 15, 15, 11, 8],
     );
     assert.deepEqual(
         slideshowDots(6, 5).map((dot) => dot.size),
-        [8, 12, 16, 16, 16, 16],
+        [8, 11, 15, 15, 15, 15],
     );
     for (let count = 1; count <= 20; count++) {
         for (let active = 0; active < count; active++) {
             const dots = slideshowDots(count, active);
             assert.equal(dots.length, Math.min(6, count));
-            assert.equal(dots.find((dot) => dot.index === active)?.size, 16);
+            assert.equal(dots.find((dot) => dot.index === active)?.size, 15);
             assert.ok(dots.every((dot) => dot.index >= 0 && dot.index < count));
             assert.equal(
                 new Set(dots.map((dot) => dot.index)).size,
