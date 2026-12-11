@@ -18,9 +18,9 @@ function measure() {
             0,
             document.documentElement.scrollHeight - window.innerHeight,
         );
-        top.value = 0;
-        left.value = window.innerWidth - 10;
-        height.value = window.innerHeight;
+        top.value = 12;
+        left.value = window.innerWidth - 18;
+        height.value = Math.max(0, window.innerHeight - 24);
 
         // The narrow native scroll area has the same range as the page.
         // Its own scrollbar keeps mouse dragging and keyboard scrolling native.

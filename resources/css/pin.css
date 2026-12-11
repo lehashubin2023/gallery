@@ -409,7 +409,7 @@
     --control-top: #e5e5e533;
     --control-bottom: #7f7f7f33;
     box-shadow: var(--ui-shadow);
-    padding-right: 42px;
+    padding-right: 35px;
 }
 .editor-tag.gallery-tag--removable .tag-title {
     transform: none;
@@ -543,8 +543,10 @@
     justify-content: center;
     gap: 8px;
     opacity: 0;
-    background: rgb(247 248 250 / 42%);
-    backdrop-filter: blur(8px);
+    background: #e2e2e280;
+    border: 1px solid #b4b4b6;
+    border-radius: 2px;
+    backdrop-filter: blur(3.2px);
     transition: opacity 0.2s;
 }
 .pin-photo-tile:hover .photo-tile-actions,
@@ -552,10 +554,18 @@
     opacity: 1;
 }
 .photo-tile-actions .ui-pill {
-    font-size: 13px;
-    min-height: 30px;
-    padding: 4px 12px;
+    --control-top: #f2f3f4b3;
+    --control-bottom: #e4e5e6b3;
+    font-size: 15px;
+    line-height: 18px;
+    min-height: 36px;
+    padding: 8px 18px;
 }
+.photo-tile-actions .ui-pill:hover:not(:disabled) {
+    --control-top: #f8f8f9b3;
+    --control-bottom: #f0f0f1b3;
+}
+
 .photo-move-indicator {
     opacity: 0;
     position: absolute;
@@ -884,10 +894,7 @@
     width: 18px;
     height: 22px;
 }
-.editor-tag .tag-delete .gallery-icon-asset {
-    width: 14px;
-    height: 14px;
-}
+
 .editor-tag .tag-button.is-selected:hover {
     --control-top: #ffffff33;
     --control-bottom: #c2c2c233;
@@ -910,4 +917,37 @@
     .slide-arrow {
         pointer-events: auto;
     }
+}
+
+.editor-date-value {
+    height: 34px;
+}
+.editor-date-value .inline-date {
+    height: 26px;
+    min-height: 26px;
+    line-height: 26px;
+    padding: 0;
+    margin: 0;
+}
+.editor-tag .tag-delete {
+    right: 18px;
+    width: 12px;
+    height: 14px;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+}
+.tag-close-slot {
+    position: relative;
+    display: block;
+    width: 12px;
+    height: 14px;
+}
+.tag-close-slot img {
+    position: absolute;
+    top: 2.293px;
+    left: 0.5624px;
+    width: 10.8752px;
+    height: 10.4376px;
+    max-width: none;
 }

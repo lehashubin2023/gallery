@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { nextTick, ref } from 'vue';
 import type { Tag } from '@/types/gallery';
-import GalleryIcon from './GalleryIcon.vue';
 
 const props = withDefaults(
     defineProps<{
@@ -110,7 +109,12 @@ function finishEditing() {
                 :title="removeLabel ?? `Delete tag ${tag.title}`"
                 @click.stop="emit('delete')"
             >
-                <GalleryIcon name="close" />
+                <span class="tag-close-slot"
+                    ><img
+                        src="/design-assets/figma/tag-close.svg"
+                        alt=""
+                        aria-hidden="true"
+                /></span>
             </button>
         </template>
     </span>

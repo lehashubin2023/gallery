@@ -575,40 +575,42 @@ onBeforeUnmount(() => {
                         </div>
                         <div class="editor-field">
                             <label for="pin-editor-date">Date</label>
-                            <input
-                                v-if="editingDate"
-                                id="pin-editor-date"
-                                ref="dateInput"
-                                v-model="dateText"
-                                class="inline-field inline-date"
-                                type="text"
-                                placeholder="DD/MM/YYYY"
-                                maxlength="10"
-                                size="10"
-                                :aria-invalid="!!dateError"
-                                :aria-describedby="
-                                    dateError ? 'pin-date-error' : undefined
-                                "
-                                required
-                                :disabled="busy"
-                                @blur="finishDate"
-                                @keydown.enter.stop.prevent="finishDate"
-                                @keydown.esc.stop.prevent="cancelDate"
-                            />
-                            <div v-else class="inline-display">
-                                <time :datetime="date">{{
-                                    displayDate(date) +
-                                    (date === localDate() ? ' (today)' : '')
-                                }}</time
-                                ><button
-                                    type="button"
-                                    class="edit-field-button"
-                                    aria-label="Edit date"
+                            <div class="editor-date-value">
+                                <input
+                                    v-if="editingDate"
+                                    id="pin-editor-date"
+                                    ref="dateInput"
+                                    v-model="dateText"
+                                    class="inline-field inline-date"
+                                    type="text"
+                                    placeholder="DD/MM/YYYY"
+                                    maxlength="10"
+                                    size="10"
+                                    :aria-invalid="!!dateError"
+                                    :aria-describedby="
+                                        dateError ? 'pin-date-error' : undefined
+                                    "
+                                    required
                                     :disabled="busy"
-                                    @click="editField('date')"
-                                >
-                                    <GalleryIcon name="edit" />
-                                </button>
+                                    @blur="finishDate"
+                                    @keydown.enter.stop.prevent="finishDate"
+                                    @keydown.esc.stop.prevent="cancelDate"
+                                />
+                                <div v-else class="inline-display">
+                                    <time :datetime="date">{{
+                                        displayDate(date) +
+                                        (date === localDate() ? ' (today)' : '')
+                                    }}</time
+                                    ><button
+                                        type="button"
+                                        class="edit-field-button"
+                                        aria-label="Edit date"
+                                        :disabled="busy"
+                                        @click="editField('date')"
+                                    >
+                                        <GalleryIcon name="edit" />
+                                    </button>
+                                </div>
                             </div>
                         </div>
                         <p

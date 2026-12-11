@@ -436,7 +436,13 @@ onBeforeUnmount(() => {
                     class="ui-pill create-button"
                     @click="uploading = true"
                 >
-                    <GalleryIcon name="plus" />Create new
+                    <span class="create-plus-slot"
+                        ><img
+                            class="create-plus"
+                            src="/design-assets/figma/create-plus.svg"
+                            alt=""
+                            aria-hidden="true" /></span
+                    >Create new
                 </button>
             </div>
             <ImageGrid :pins="pins" @open="activePin = $event" />

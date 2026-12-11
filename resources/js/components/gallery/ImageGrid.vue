@@ -14,7 +14,9 @@ const ratios = reactive<Record<string, number>>({});
 let observer: ResizeObserver | undefined;
 const layout = computed(() =>
     masonryLayout(
-        props.pins.map((image) => ratios[image.minified_url] ?? 1),
+        props.pins.map((image) =>
+            imageRatio(ratios[image.minified_url] ?? 1, 1),
+        ),
         width.value,
         columns.value,
         gap.value,
@@ -29,10 +31,13 @@ function previewImages(pin: GalleryPin) {
     }));
 }
 function loaded(pin: GalleryPin, ratio: number) {
-    // The cover determines masonry geometry even when another slide is shown.
-    if (!slides[pin.id]) {
-        ratios[pin.minified_url] = imageRatio(ratio, 1);
-    }
+    // Each displayed photo keeps its own proportions within the allowed bounds.
+    ratios[pin.minified_url] = ratio;
+}
+function fit(pin: GalleryPin): 'contain' | 'cover' {
+    const ratio = ratios[pin.minified_url] ?? 1;
+
+    return imageRatio(ratio, 1) === ratio ? 'contain' : 'cover';
 }
 onMounted(() => {
     observer = new ResizeObserver(([entry]) => {
@@ -75,7 +80,7 @@ onBeforeUnmount(() => observer?.disconnect());
                 v-model="slides[image.id]"
                 :images="previewImages(image)"
                 :open-label="`Open image ${image.id}`"
-                fit="cover"
+                :fit="fit(image)"
                 :arrows="false"
                 :loading="index < 12 ? 'eager' : 'lazy'"
                 @loaded="loaded(image, $event)"

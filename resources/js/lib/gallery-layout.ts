@@ -1,4 +1,4 @@
-// Use a small set of frames; object-fit crops thumbnails without altering originals.
+// Preserve natural proportions, cropping only beyond the portrait/landscape limits.
 export const IMAGE_RATIOS = [2 / 3, 3 / 4, 1, 4 / 3, 3 / 2] as const;
 
 export function imageRatio(width: number, height: number): number {
@@ -8,11 +8,9 @@ export function imageRatio(width: number, height: number): number {
 
     const actual = width / height;
 
-    return IMAGE_RATIOS.reduce((closest, ratio) =>
-        Math.abs(Math.log(actual / ratio)) <
-        Math.abs(Math.log(actual / closest))
-            ? ratio
-            : closest,
+    return Math.max(
+        IMAGE_RATIOS[0],
+        Math.min(actual, IMAGE_RATIOS[IMAGE_RATIOS.length - 1]),
     );
 }
 

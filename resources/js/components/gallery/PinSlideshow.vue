@@ -36,10 +36,26 @@ const imageInset = computed(() =>
 );
 function loaded(event: Event) {
     const image = event.target as HTMLImageElement;
+    updateImageSize(image);
+}
+function updateImageSize(image: HTMLImageElement) {
     ratio.value = image.naturalWidth / (image.naturalHeight || 1);
-    emit('loaded', ratio.value);
+
+    if (image.getAttribute('src') === current.value?.previewUrl) {
+        emit('loaded', ratio.value);
+    }
+}
+function readCachedImage() {
+    const image = frame.value?.querySelector<HTMLImageElement>(
+        '.slide-image-button img',
+    );
+
+    if (image?.complete && image.naturalWidth) {
+        updateImageSize(image);
+    }
 }
 onMounted(() => {
+    readCachedImage();
     observer = new ResizeObserver(([entry]) => {
         frameWidth.value = entry.contentRect.width;
         frameHeight.value = entry.contentRect.height;
@@ -64,6 +80,7 @@ watch(
         failed.value = false;
     },
 );
+watch(() => current.value?.previewUrl, readCachedImage, { flush: 'post' });
 const visibleDots = computed(() =>
     slideshowDots(props.images.length, slide.value).map((dot) => ({
         ...dot,

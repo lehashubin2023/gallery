@@ -6,7 +6,7 @@ import {
     masonryLayout,
 } from '../../resources/js/lib/gallery-layout.ts';
 
-test('extreme images stay within the five supported frames', () => {
+test('images retain natural proportions and clamp only beyond the limits', () => {
     assert.equal(imageRatio(10000, 1), 3 / 2);
     assert.equal(imageRatio(1, 10000), 2 / 3);
     assert.equal(imageRatio(0, 0), 1);
@@ -17,6 +17,10 @@ test('extreme images stay within the five supported frames', () => {
         [1200, 800],
         [800, 1200],
         [1000, 1000],
+        [1000, 900],
+        [900, 1000],
+        [1400, 1000],
+        [700, 1000],
     ]) {
         assert.equal(imageRatio(width, height), width / height);
     }

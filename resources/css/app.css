@@ -321,10 +321,6 @@ svg {
     width: 15px;
     height: 15px;
 }
-.tag-delete:hover {
-    color: #404040;
-    background: rgb(0 0 0 / 7%);
-}
 .gallery-tag:hover .tag-delete,
 .gallery-tag:focus-within .tag-delete {
     opacity: 1;
@@ -929,4 +925,21 @@ body:has(.ui-dialog[open]) {
     syntax: '<percentage>';
     inherits: false;
     initial-value: -5.952%;
+}
+
+.create-plus {
+    flex-shrink: 0;
+    max-width: none;
+}
+
+.create-plus-slot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 16.201px;
+    height: 16.201px;
+    flex-shrink: 0;
+}
+.create-plus {
+    transform: rotate(45deg);
 }
