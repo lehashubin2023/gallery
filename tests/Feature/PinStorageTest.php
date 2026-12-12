@@ -2,14 +2,11 @@
 
 namespace Tests\Feature;
 
-use App\Actions\CopyImageToReserveStorage as CopyImageToReserveStorageAction;
 use App\Actions\DeletePin;
 use App\Actions\StoreImage;
 use App\Actions\StoreImages;
 use App\DTOs\CreatePinDTO;
-use App\Jobs\CopyImageToReserveStorage;
 use App\Jobs\DeleteImageFiles;
-use App\Jobs\MinifyImage;
 use App\Models\Image;
 use App\Models\Pin;
 use App\Models\Tag;
@@ -29,25 +26,16 @@ class PinStorageTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['scout.driver' => 'collection', 'queue.default' => 'sync', 'filesystems.default' => 'local']);
+        config(['scout.driver' => 'collection', 'scout.queue' => false, 'queue.default' => 'sync', 'filesystems.default' => 'local']);
         Storage::fake('public');
-        Storage::fake('windows');
     }
 
     private function image(Pin $pin, int $position): Image
     {
-        $image = $pin->images()->create(['name' => "pin-{$pin->id}-{$position}.jpg", 'position' => $position, 'is_minified' => true]);
+        $image = $pin->images()->create(['name' => "pin-{$pin->id}-{$position}.jpg", 'position' => $position]);
         Storage::disk('public')->put($image->name, 'original');
-        Storage::disk('public')->put(Image::MINIFIED_DIR.'/'.$image->minified_name, 'preview');
-        Storage::disk('windows')->put($image->name, 'backup');
 
         return $image;
-    }
-
-    private function assertFilesMissing(Image $image): void
-    {
-        Storage::disk('public')->assertMissing([$image->name, Image::MINIFIED_DIR.'/'.$image->minified_name]);
-        Storage::disk('windows')->assertMissing($image->name);
     }
 
     public function test_each_upload_creates_one_pin_with_metadata_and_ordered_images(): void
@@ -81,24 +69,25 @@ class PinStorageTest extends TestCase
         foreach (Image::all() as $image) {
             Storage::disk('public')->assertExists($image->name);
         }
-        Bus::assertDispatchedTimes(MinifyImage::class, 5);
-        Bus::assertChained([MinifyImage::class, CopyImageToReserveStorage::class]);
+        Bus::assertNothingDispatched();
     }
 
-    public function test_upload_processes_preview_and_backup_on_public_disk_with_local_as_default(): void
+    public function test_upload_stores_only_the_original_and_makes_it_immediately_visible(): void
     {
-        $this->postJson(route('upload'), ['images' => [UploadedFile::fake()->image('photo.jpg', 160, 120)]])->assertCreated();
+        $file = UploadedFile::fake()->image('photo.jpg', 160, 120);
+        $contents = $file->get();
+        $this->postJson(route('upload'), ['images' => [$file]])->assertCreated();
+
         $image = Image::firstOrFail();
-        $this->assertTrue($image->is_minified);
-        $this->assertTrue($image->is_copied_to_reserve_storage);
-        Storage::disk('public')->assertExists([$image->name, Image::MINIFIED_DIR.'/'.$image->minified_name]);
-        Storage::disk('windows')->assertExists($image->name);
-        $attributes = $image->toArray();
-        $this->assertSame(Storage::disk('public')->path($image->name), $attributes['full_path']);
-        $this->assertSame(Storage::disk('public')->path(Image::MINIFIED_DIR.'/'.$image->minified_name), $attributes['full_minified_path']);
-        $this->assertSame(Storage::disk('public')->url($image->name), $attributes['url']);
-        $this->assertSame(Storage::disk('public')->url(Image::MINIFIED_DIR.'/'.$image->minified_name), $attributes['minified_url']);
-        $this->assertSame(pathinfo($image->name, PATHINFO_FILENAME).'.webp', $attributes['minified_name']);
+        $disk = Storage::disk('public');
+        $this->assertSame([$image->name], $disk->allFiles());
+        $this->assertSame($contents, $disk->get($image->name));
+        $photo = ['id' => $image->id, 'position' => 1, 'url' => $disk->url($image->name)];
+
+        $this->getJson(route('images.get-next'))->assertOk()
+            ->assertExactJson(['pins' => [['id' => $image->pin_id, 'images' => [$photo]]], 'last' => $image->pin_id]);
+        $this->getJson(route('pins.get', $image->pin_id))->assertOk()
+            ->assertJsonPath('pin.images', [$photo]);
     }
 
     public function test_failed_upload_rolls_back_rows_and_removes_all_written_files(): void
@@ -125,11 +114,7 @@ class PinStorageTest extends TestCase
         $this->assertModelExists($otherPin);
         $this->assertModelExists($otherImage);
         $this->assertModelExists($tag);
-        $this->assertEqualsCanonicalizing(
-            [$otherImage->name, ltrim(Image::MINIFIED_DIR, '/').'/'.$otherImage->minified_name],
-            Storage::disk('public')->allFiles(),
-        );
-        $this->assertSame([$otherImage->name], Storage::disk('windows')->allFiles());
+        $this->assertSame([$otherImage->name], Storage::disk('public')->allFiles());
     }
 
     public function test_image_creation_failure_also_removes_the_current_original(): void
@@ -151,32 +136,6 @@ class PinStorageTest extends TestCase
         $this->assertDatabaseCount('pins', 0);
         $this->assertDatabaseCount('images', 0);
         $this->assertSame([], Storage::disk('public')->allFiles());
-        $this->assertSame([], Storage::disk('windows')->allFiles());
-    }
-
-    public function test_processing_failure_removes_previous_and_current_image_files(): void
-    {
-        $copyImage = app(CopyImageToReserveStorageAction::class);
-        $this->mock(CopyImageToReserveStorageAction::class)
-            ->shouldReceive('exec')->twice()->andReturnUsing(function (Image $image) use ($copyImage) {
-                $copyImage->exec($image);
-                if ($image->position === 2) {
-                    throw new RuntimeException('Processing failed');
-                }
-            });
-        try {
-            app(StoreImages::class)->exec(
-                [UploadedFile::fake()->image('one.jpg'), UploadedFile::fake()->image('two.jpg')],
-                CreatePinDTO::fromArray([]),
-            );
-            $this->fail('The failed processing must throw.');
-        } catch (RuntimeException $exception) {
-            $this->assertSame('Processing failed', $exception->getMessage());
-        }
-        $this->assertDatabaseCount('pins', 0);
-        $this->assertDatabaseCount('images', 0);
-        $this->assertSame([], Storage::disk('public')->allFiles());
-        $this->assertSame([], Storage::disk('windows')->allFiles());
     }
 
     public function test_uploaded_files_are_removed_only_after_the_outer_transaction_rolls_back(): void
@@ -184,14 +143,13 @@ class PinStorageTest extends TestCase
         DB::beginTransaction();
         app(StoreImages::class)->exec([UploadedFile::fake()->image('one.jpg')], CreatePinDTO::fromArray([]));
         $image = Image::firstOrFail();
-        Storage::disk('public')->assertExists([$image->name, Image::MINIFIED_DIR.'/'.$image->minified_name]);
-        Storage::disk('windows')->assertExists($image->name);
+        Storage::disk('public')->assertExists($image->name);
 
         DB::rollBack();
 
         $this->assertDatabaseCount('pins', 0);
         $this->assertDatabaseCount('images', 0);
-        $this->assertFilesMissing($image);
+        Storage::disk('public')->assertMissing($image->name);
     }
 
     public function test_transaction_retry_preserves_files_from_the_successful_attempt(): void
@@ -203,16 +161,14 @@ class PinStorageTest extends TestCase
             if (++$attempts === 1) {
                 throw new DeadlockException('Deadlock found when trying to get lock');
             }
-        });
+        }, attempts: 2);
 
         $this->assertSame(2, $attempts);
         $this->assertDatabaseCount('pins', 1);
         $this->assertDatabaseCount('images', 1);
         $image = Image::firstOrFail();
-        Storage::disk('public')->assertExists([$image->name, Image::MINIFIED_DIR.'/'.$image->minified_name]);
-        Storage::disk('windows')->assertExists($image->name);
-        $this->assertCount(2, Storage::disk('public')->allFiles());
-        $this->assertCount(1, Storage::disk('windows')->allFiles());
+        Storage::disk('public')->assertExists($image->name);
+        $this->assertCount(1, Storage::disk('public')->allFiles());
     }
 
     public function test_deleting_cover_promotes_first_remaining_image_and_keeps_other_files(): void
@@ -225,7 +181,7 @@ class PinStorageTest extends TestCase
         $this->assertSame([$second->id, $third->id], $pin->images->pluck('id')->all());
         $this->assertSame([1, 2], $pin->images->pluck('position')->all());
         $this->assertSame($second->id, $pin->mainImage->id);
-        $this->assertFilesMissing($cover);
+        Storage::disk('public')->assertMissing($cover->name);
         Storage::disk('public')->assertExists([$second->name, $third->name]);
         $this->getJson(route('images.get-next'))->assertJsonPath('pins.0.id', $pin->id);
     }
@@ -241,7 +197,7 @@ class PinStorageTest extends TestCase
         $this->assertModelMissing($image);
         $this->assertModelExists($tag);
         $this->assertDatabaseCount('pin_tags', 0);
-        $this->assertFilesMissing($image);
+        Storage::disk('public')->assertMissing($image->name);
     }
 
     public function test_deleting_pin_cleans_all_group_files_without_touching_another_pin(): void
@@ -253,11 +209,10 @@ class PinStorageTest extends TestCase
         $otherImage = $this->image($other, 1);
         $this->deleteJson(route('pins.delete', $pin))->assertCreated();
         $this->assertModelMissing($pin);
-        $this->assertFilesMissing($first);
-        $this->assertFilesMissing($second);
+        Storage::disk('public')->assertMissing($first->name);
+        Storage::disk('public')->assertMissing($second->name);
         $this->assertModelExists($other);
         Storage::disk('public')->assertExists($otherImage->name);
-        Storage::disk('windows')->assertExists($otherImage->name);
     }
 
     public function test_failed_pin_deletion_rolls_back_database_and_preserves_files(): void
@@ -273,8 +228,7 @@ class PinStorageTest extends TestCase
         }
         $this->assertModelExists($pin);
         $this->assertModelExists($image);
-        Storage::disk('public')->assertExists([$image->name, Image::MINIFIED_DIR.'/'.$image->minified_name]);
-        Storage::disk('windows')->assertExists($image->name);
+        Storage::disk('public')->assertExists($image->name);
     }
 
     public function test_cleanup_waits_for_commit_and_can_be_retried_without_model_records(): void
@@ -285,8 +239,8 @@ class PinStorageTest extends TestCase
         app(DeletePin::class)->exec($pin);
         Storage::disk('public')->assertExists($image->name);
         DB::commit();
-        $this->assertFilesMissing($image);
-        (new DeleteImageFiles([$image->toArray()]))->handle();
-        $this->assertFilesMissing($image);
+        Storage::disk('public')->assertMissing($image->name);
+        (new DeleteImageFiles([$image->name]))->handle();
+        Storage::disk('public')->assertMissing($image->name);
     }
 }

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { galleryRequest } from '@/lib/gallery-api';
-import { displayDate, existingImages } from '@/lib/pin-editor';
+import { displayDate } from '@/lib/pin-editor';
 import type {
     GalleryPin,
     PinDetails,
@@ -40,11 +40,6 @@ function closeOriginal() {
     fullscreen.value = false;
 }
 const controller = new AbortController();
-const images = computed(() =>
-    info.value
-        ? existingImages(info.value)
-        : [{ key: String(props.pin.id), previewUrl: props.pin.minified_url }],
-);
 async function loadDetails() {
     error.value = '';
     loading.value = true;
@@ -129,7 +124,7 @@ onBeforeUnmount(() => {
             <div class="pin-view-main">
                 <PinSlideshow
                     v-model="slide"
-                    :images="images"
+                    :images="info?.images ?? pin.images"
                     :loop="false"
                     :title="info?.title ?? ''"
                     fullscreen

@@ -56,8 +56,7 @@ function makeImages(files: File[]): DraftImage[] {
         return {
             key: crypto.randomUUID(),
             file,
-            previewUrl: url,
-            originalUrl: url,
+            url,
         };
     });
 }
@@ -496,7 +495,7 @@ onBeforeUnmount(() => {
                             @click="screen = 'photos'"
                         >
                             <img
-                                :src="images[0].previewUrl"
+                                :src="images[0].url"
                                 :alt="title || 'Main photo'"
                             />
                         </button>
@@ -518,7 +517,7 @@ onBeforeUnmount(() => {
                                 @click="screen = 'photos'"
                             >
                                 <img
-                                    :src="image.previewUrl"
+                                    :src="image.url"
                                     :alt="`Photo ${index + 2}`"
                                 />
                             </button>

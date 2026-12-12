@@ -56,8 +56,7 @@ export function existingImages(pin: PinDetails): DraftImage[] {
     return pin.images.map((image) => ({
         key: `image:${image.id}`,
         id: image.id,
-        previewUrl: image.minified_url,
-        originalUrl: image.url,
+        url: image.url,
     }));
 }
 export function pinFormData(

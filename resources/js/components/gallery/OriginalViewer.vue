@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { viewerControlsAt } from '@/lib/slideshow-controls';
 import type { PinImage } from '@/types/gallery';
 import GalleryModal from './GalleryModal.vue';
@@ -15,12 +15,6 @@ const visible = ref(false);
 const showHint = ref(false);
 let hintFrame = 0;
 let hintTimer: ReturnType<typeof setTimeout>;
-const images = computed(() =>
-    props.images.map((image) => ({
-        key: String(image.id),
-        previewUrl: image.url,
-    })),
-);
 function pointerMoved(event: PointerEvent) {
     if (event.pointerType === 'touch') {
         return;

@@ -20,10 +20,10 @@ class PinTest extends TestCase
         $this->withoutVite();
     }
 
-    private function pin(string $title = 'Sunset', bool $ready = true): Pin
+    private function pin(string $title = 'Sunset'): Pin
     {
         $pin = Pin::create(['title' => $title, 'date' => '2026-12-06']);
-        $pin->images()->create(['name' => "image-{$pin->id}.jpg", 'position' => 1, 'is_minified' => $ready]);
+        $pin->images()->create(['name' => "image-{$pin->id}.jpg", 'position' => 1]);
 
         return $pin;
     }
@@ -38,8 +38,7 @@ class PinTest extends TestCase
         $second->tags()->attach($tag);
         $this->pin('Forest')->tags()->attach($tag);
         $this->pin('Sunset city')->tags()->attach($otherTag);
-        $this->pin('Sunset pending', false)->tags()->attach($tag);
-        Pin::create(['title' => 'Sunset empty', 'date' => '2026-12-06']);
+        Pin::create(['title' => 'Sunset empty', 'date' => '2026-12-06'])->tags()->attach($tag);
         $filters = ['tags' => [(string) $tag->id], 'search_query' => 'Sunset', 'sort_by' => 'asc'];
 
         $this->get(route('home', $filters))->assertOk()->assertInertia(fn (Assert $page) => $page
@@ -75,11 +74,11 @@ class PinTest extends TestCase
         }
     }
 
-    public function test_gallery_cards_include_ordered_previews_for_every_photo(): void
+    public function test_gallery_cards_include_ordered_originals_for_every_photo(): void
     {
         $pin = $this->pin();
-        $third = $pin->images()->create(['name' => 'third.jpg', 'position' => 3, 'is_minified' => false]);
-        $second = $pin->images()->create(['name' => 'second.jpg', 'position' => 2, 'is_minified' => true]);
+        $third = $pin->images()->create(['name' => 'third.jpg', 'position' => 3]);
+        $second = $pin->images()->create(['name' => 'second.jpg', 'position' => 2]);
         $this->pin('Another card');
         Model::preventLazyLoading();
 
@@ -87,13 +86,13 @@ class PinTest extends TestCase
             $this->get(route('home', ['sort_by' => 'asc']))->assertOk()->assertInertia(fn (Assert $page) => $page
                 ->has('pins.0.images', 3)
                 ->where('pins.0.images.1.id', $second->id)
-                ->where('pins.0.images.1.minified_url', $second->minified_url)
+                ->where('pins.0.images.1.url', $second->url)
                 ->where('pins.0.images.2.id', $third->id)
-                ->where('pins.0.images.2.minified_url', $third->url));
+                ->where('pins.0.images.2.url', $third->url));
             $this->getJson(route('images.get-next', ['sort_by' => 'asc']))->assertOk()
                 ->assertJsonCount(3, 'pins.0.images')
                 ->assertJsonPath('pins.0.images.1.id', $second->id)
-                ->assertJsonPath('pins.0.images.2.minified_url', $third->url);
+                ->assertJsonPath('pins.0.images.2.url', $third->url);
         } finally {
             Model::preventLazyLoading(false);
         }

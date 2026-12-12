@@ -38,13 +38,6 @@ return [
             'report' => false,
         ],
 
-        'windows' => [
-            'driver' => 'local',
-            'root' => env('WINDOWS_PATH', '/mnt/c/gallery'),
-            'throw' => true,
-            'report' => false,
-        ],
-
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

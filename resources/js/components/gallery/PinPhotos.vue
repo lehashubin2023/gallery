@@ -183,7 +183,7 @@ defineExpose({ goBack });
                     "
                 >
                     <img
-                        :src="image.previewUrl"
+                        :src="image.url"
                         :alt="`Photo ${index + 1}`"
                         draggable="false"
                     />

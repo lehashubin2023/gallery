@@ -58,10 +58,9 @@ class EditPinImages
         }
 
         if ($removed->isNotEmpty()) {
-            DeleteImageFiles::dispatch($removed->map(fn ($image) => [
-                'name' => $image->name,
-                'minified_name' => $image->minified_name,
-            ])->all())->afterCommit();
+            /** @var list<string> $names */
+            $names = $removed->pluck('name')->all();
+            DeleteImageFiles::dispatch($names)->afterCommit();
         }
     }
 }

@@ -22,16 +22,13 @@ class PinEditingTest extends TestCase
         parent::setUp();
         config(['scout.driver' => 'collection', 'queue.default' => 'sync']);
         Storage::fake('public');
-        Storage::fake('windows');
         $this->withoutVite();
     }
 
     private function image(Pin $pin, int $position): Image
     {
-        $image = $pin->images()->create(['name' => "pin-{$pin->id}-{$position}.jpg", 'position' => $position, 'is_minified' => true]);
+        $image = $pin->images()->create(['name' => "pin-{$pin->id}-{$position}.jpg", 'position' => $position]);
         Storage::disk('public')->put($image->name, 'original');
-        Storage::disk('public')->put(Image::MINIFIED_DIR.'/'.$image->minified_name, 'preview');
-        Storage::disk('windows')->put($image->name, 'backup');
 
         return $image;
     }
@@ -57,8 +54,7 @@ class PinEditingTest extends TestCase
         $this->assertSame('New', $pin->fresh()->title);
         $this->assertSame('2026-12-01', $pin->fresh()->date->toDateString());
         $this->assertSame([$tag->id], $pin->tags->modelKeys());
-        Storage::disk('public')->assertExists([$images[1]->name, Image::MINIFIED_DIR.'/'.$images[1]->minified_name]);
-        Storage::disk('windows')->assertExists($images[1]->name);
+        Storage::disk('public')->assertExists($images[1]->name);
         $this->getJson(route('pins.get', $pin))->assertOk()->assertJsonPath('pin.images.0.url', $second->url);
     }
 
@@ -71,10 +67,8 @@ class PinEditingTest extends TestCase
         $this->putJson(route('pins.edit', $pin), ['image_order' => [(string) $second->id]])->assertCreated();
         $this->assertModelMissing($first);
         $this->assertSame(1, $second->fresh()->position);
-        Storage::disk('public')->assertMissing([$first->name, Image::MINIFIED_DIR.'/'.$first->minified_name]);
-        Storage::disk('windows')->assertMissing($first->name);
+        Storage::disk('public')->assertMissing($first->name);
         Storage::disk('public')->assertExists([$second->name, $other->name]);
-        Storage::disk('windows')->assertExists([$second->name, $other->name]);
     }
 
     public function test_invalid_orders_cannot_delete_or_steal_images(): void
@@ -131,8 +125,6 @@ class PinEditingTest extends TestCase
         $this->assertSame([$first->id, $second->id], $pin->images()->pluck('id')->all());
         $this->assertSame([1, 2], $pin->images()->pluck('position')->all());
         Storage::disk('public')->assertExists([$first->name, $second->name]);
-        Storage::disk('windows')->assertExists([$first->name, $second->name]);
-        $this->assertCount(4, Storage::disk('public')->allFiles());
-        $this->assertCount(2, Storage::disk('windows')->allFiles());
+        $this->assertCount(2, Storage::disk('public')->allFiles());
     }
 }

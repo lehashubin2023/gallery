@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue';
 import { slideshowDots } from '@/lib/slideshow-controls';
+import type { PinImage } from '@/types/gallery';
 import GalleryIcon from './GalleryIcon.vue';
 const props = withDefaults(
     defineProps<{
-        images: { key: string; previewUrl: string }[];
+        images: PinImage[];
         title?: string;
         fullscreen?: boolean;
         loop?: boolean;
@@ -42,7 +43,7 @@ function loaded(event: Event) {
 function updateImageSize(image: HTMLImageElement) {
     ratio.value = image.naturalWidth / (image.naturalHeight || 1);
 
-    if (image.getAttribute('src') === current.value?.previewUrl) {
+    if (image.getAttribute('src') === current.value?.url) {
         emit('loaded', ratio.value);
     }
 }
@@ -76,16 +77,16 @@ watch(
     },
 );
 watch(
-    () => current.value?.previewUrl,
+    () => current.value?.url,
     () => {
         failed.value = false;
     },
 );
-watch(() => current.value?.previewUrl, readCachedImage, { flush: 'post' });
+watch(() => current.value?.url, readCachedImage, { flush: 'post' });
 const visibleDots = computed(() =>
     slideshowDots(props.images.length, slide.value).map((dot) => ({
         ...dot,
-        key: props.images[dot.index].key,
+        key: props.images[dot.index].id,
     })),
 );
 const imageHovered = ref(false);
@@ -160,8 +161,8 @@ function touchend(event: TouchEvent) {
             <Transition name="slide-fade">
                 <img
                     v-if="!failed"
-                    :key="current.key"
-                    :src="current.previewUrl"
+                    :key="current.id"
+                    :src="current.url"
                     :alt="title || `Photo ${slide + 1}`"
                     :style="{ objectFit: fit }"
                     :loading="loading"

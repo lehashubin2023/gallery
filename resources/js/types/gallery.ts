@@ -1,13 +1,11 @@
 export type Tag = { id: number; title: string };
 export type GalleryPin = {
     id: number;
-    minified_url: string;
-    images?: { id: number; minified_url: string }[];
+    images: PinImage[];
 };
 export type PinImage = {
     id: number;
     position: number;
-    minified_url: string;
     url: string;
 };
 export type UploadLimits = { max_images: number; max_file_size_kb: number };
@@ -15,8 +13,7 @@ export type DraftImage = {
     key: string;
     id?: number;
     file?: File;
-    previewUrl: string;
-    originalUrl: string;
+    url: string;
 };
 export type PinDetails = {
     id: number;

@@ -18,11 +18,7 @@ class PinIndexResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'images' => $this->whenLoaded('images', fn () => $this->images->map(fn ($image) => [
-                'id' => $image->id,
-                'minified_url' => $image->is_minified ? $image->minified_url : $image->url,
-            ])),
-            'minified_url' => $this->whenLoaded('mainImage', fn () => $this->mainImage?->minified_url),
+            'images' => $this->whenLoaded('images', fn () => ImageResource::collection($this->images)->resolve($request)),
         ];
     }
 }

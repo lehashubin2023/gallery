@@ -5,18 +5,16 @@ import type { GalleryPin } from '@/types/gallery';
 import PinSlideshow from './PinSlideshow.vue';
 
 const props = defineProps<{ pins: GalleryPin[] }>();
-const emit = defineEmits<{ open: [image: GalleryPin] }>();
+const emit = defineEmits<{ open: [pin: GalleryPin] }>();
 const grid = ref<HTMLElement | null>(null);
 const width = ref(0);
 const columns = ref(4);
 const gap = ref(20);
-const ratios = reactive<Record<string, number>>({});
+const ratios = reactive<Record<number, number>>({});
 let observer: ResizeObserver | undefined;
 const layout = computed(() =>
     masonryLayout(
-        props.pins.map((image) =>
-            imageRatio(ratios[image.minified_url] ?? 1, 1),
-        ),
+        props.pins.map((pin) => imageRatio(ratios[pin.id] ?? 1, 1)),
         width.value,
         columns.value,
         gap.value,
@@ -24,18 +22,12 @@ const layout = computed(() =>
 );
 
 const slides = reactive<Record<number, number>>({});
-function previewImages(pin: GalleryPin) {
-    return (pin.images?.length ? pin.images : [pin]).map((image) => ({
-        key: String(image.id),
-        previewUrl: image.minified_url,
-    }));
-}
 function loaded(pin: GalleryPin, ratio: number) {
     // Each displayed photo keeps its own proportions within the allowed bounds.
-    ratios[pin.minified_url] = ratio;
+    ratios[pin.id] = ratio;
 }
 function fit(pin: GalleryPin): 'contain' | 'cover' {
-    const ratio = ratios[pin.minified_url] ?? 1;
+    const ratio = ratios[pin.id] ?? 1;
 
     return imageRatio(ratio, 1) === ratio ? 'contain' : 'cover';
 }
@@ -63,8 +55,8 @@ onBeforeUnmount(() => observer?.disconnect());
         :style="width ? { height: `${layout.height}px` } : {}"
     >
         <div
-            v-for="(image, index) in pins"
-            :key="image.id"
+            v-for="(pin, index) in pins"
+            :key="pin.id"
             class="image-card"
             :style="
                 width
@@ -77,14 +69,14 @@ onBeforeUnmount(() => observer?.disconnect());
             "
         >
             <PinSlideshow
-                v-model="slides[image.id]"
-                :images="previewImages(image)"
-                :open-label="`Open image ${image.id}`"
-                :fit="fit(image)"
+                v-model="slides[pin.id]"
+                :images="pin.images"
+                :open-label="`Open image ${pin.id}`"
+                :fit="fit(pin)"
                 :arrows="false"
                 :loading="index < 12 ? 'eager' : 'lazy'"
-                @loaded="loaded(image, $event)"
-                @open="emit('open', image)"
+                @loaded="loaded(pin, $event)"
+                @open="emit('open', pin)"
             />
         </div>
     </div>

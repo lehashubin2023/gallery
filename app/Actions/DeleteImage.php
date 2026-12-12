@@ -23,7 +23,7 @@ class DeleteImage
                 }
             }
 
-            DeleteImageFiles::dispatch([$image->toArray()])->afterCommit();
+            DeleteImageFiles::dispatch([$image->name])->afterCommit();
         });
     }
 }

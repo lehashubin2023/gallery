@@ -27,7 +27,7 @@ class PinSearchTest extends TestCase
     public function test_new_pin_index_supports_search_and_updates_title_after_commit(): void
     {
         $pin = Pin::create(['title' => 'Sunset', 'date' => '2026-12-06']);
-        $pin->images()->create(['name' => 'sunset.jpg', 'position' => 1, 'is_minified' => true]);
+        $pin->images()->create(['name' => 'sunset.jpg', 'position' => 1]);
         $this->getJson(route('images.get-next', ['search_query' => 'Sunset']))
             ->assertOk()->assertJsonPath('pins.0.id', $pin->id);
         $this->putJson(route('pins.edit', $pin), ['title' => 'Forest'])->assertCreated();
