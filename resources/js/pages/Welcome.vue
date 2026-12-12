@@ -289,7 +289,6 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <Head title="Gallery" />
     <main class="gallery-page" lang="en">
         <header class="gallery-header">
             <form

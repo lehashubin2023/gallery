@@ -37,10 +37,6 @@ class AppServiceProvider extends ServiceProvider
     {
         Date::use(CarbonImmutable::class);
 
-        DB::prohibitDestructiveCommands(
-            app()->isProduction(),
-        );
-
         Password::defaults(fn (): ?Password => app()->isProduction()
             ? Password::min(12)
                 ->mixedCase()
@@ -51,6 +47,10 @@ class AppServiceProvider extends ServiceProvider
             : null,
         );
 
-        Model::shouldBeStrict(! $this->app->isProduction());
+        DB::prohibitDestructiveCommands(
+            app()->isProduction(),
+        );
+
+        Model::shouldBeStrict(! app()->isProduction());
     }
 }

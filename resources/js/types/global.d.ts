@@ -11,7 +11,6 @@ declare module '@inertiajs/core' {
     interface InertiaConfig {
         sharedPageProps: {
             name: string;
-            sidebarOpen: boolean;
             [key: string]: unknown;
         };
     }
