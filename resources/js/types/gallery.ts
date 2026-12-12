@@ -30,7 +30,6 @@ export type GalleryFilters = {
     last?: number | string | null;
 };
 export type GalleryProps = {
-    upload_limits: UploadLimits;
     pins: GalleryPin[];
     tags: Tag[];
     filters: GalleryFilters;

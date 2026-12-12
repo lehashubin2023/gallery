@@ -22,11 +22,6 @@ class HomeController extends Controller
             'pins' => PinIndexResource::collection($pins)->resolve(),
             'tags' => TagResource::collection(Tag::get())->resolve(),
             'filters' => $filters,
-            // TODO: Review — use server limits in both upload and editing flows.
-            'upload_limits' => [
-                'max_images' => config('gallery.max_images_per_pin'),
-                'max_file_size_kb' => config('gallery.max_image_size_kb'),
-            ],
             'last' => $pins->last()?->id,
         ]);
     }

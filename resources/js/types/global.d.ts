@@ -10,6 +10,7 @@ declare global {
 declare module '@inertiajs/core' {
     interface InertiaConfig {
         sharedPageProps: {
+            upload_limits: UploadLimits;
             name: string;
             [key: string]: unknown;
         };

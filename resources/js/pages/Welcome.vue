@@ -529,7 +529,7 @@ onBeforeUnmount(() => {
         <UploadPins
             v-if="uploading"
             :tags="tags"
-            :limits="upload_limits"
+            :limits="$page.props.upload_limits"
             @close="uploading = false"
             @saved="load(true)"
             @tag-created="addTag"
@@ -539,7 +539,7 @@ onBeforeUnmount(() => {
             v-if="activePin"
             :key="activePin.id"
             :pin="activePin"
-            :limits="upload_limits"
+            :limits="$page.props.upload_limits"
             @tag-created="addTag"
             @tag-updated="updateTag"
             @saved="load(true)"

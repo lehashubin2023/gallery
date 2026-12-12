@@ -37,6 +37,10 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
+            'upload_limits' => [
+                'max_images' => config('gallery.max_images_per_pin'),
+                'max_file_size_kb' => config('gallery.max_image_size_kb'),
+            ],
         ];
     }
 }
