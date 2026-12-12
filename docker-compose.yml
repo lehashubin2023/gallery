@@ -19,6 +19,7 @@ services:
       dockerfile: Dockerfile
     ports:
       - 9000:9000
+      - 5173:5173
     volumes:
       - ./:/var/www
       - ./docker/php/php.ini:/usr/local/etc/php/conf.d/zz-custom.ini:ro
