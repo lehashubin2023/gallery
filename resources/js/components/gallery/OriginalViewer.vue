@@ -105,7 +105,7 @@ onBeforeUnmount(() => {
         />
         <button
             type="button"
-            class="original-hint"
+            class="ui-pill ui-pill--overlay original-hint"
             aria-label="Close original photos"
             @click="emit('close')"
         >

@@ -175,6 +175,10 @@ function requestRename(tag: Tag, title: string) {
     pendingTagAction.value = { action: 'rename', tag, title };
     tagError.value = '';
 }
+function requestDelete(tag: Tag) {
+    pendingTagAction.value = { action: 'delete', tag };
+    tagError.value = '';
+}
 function closeTagAction() {
     const id = pendingTagAction.value?.tag.id;
     pendingTagAction.value = null;
@@ -315,7 +319,7 @@ onBeforeUnmount(() => {
                         searchInput?.focus();
                     "
                 >
-                    <GalleryIcon name="close" />
+                    <GalleryIcon name="clear" />
                 </button>
             </form>
             <div class="filter-row">
@@ -331,10 +335,12 @@ onBeforeUnmount(() => {
                         :tag="tag"
                         manageable
                         :removable="false"
+                        actions-menu
                         :selected="selectedTags.includes(tag.id)"
                         :disabled="tagSaving"
                         @toggle="toggleTag(tag.id)"
                         @rename="requestRename(tag, $event)"
+                        @delete="requestDelete(tag)"
                     />
                     <button
                         v-if="tags.length > 16"

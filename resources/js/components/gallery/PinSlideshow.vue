@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue';
 import { slideshowDots } from '@/lib/slideshow-controls';
+import GalleryIcon from './GalleryIcon.vue';
 const props = withDefaults(
     defineProps<{
         images: { key: string; previewUrl: string }[];
@@ -176,30 +177,20 @@ function touchend(event: TouchEvent) {
             <button
                 v-if="arrows && (loop || slide > 0)"
                 type="button"
-                class="ui-pill ui-icon slide-arrow slide-arrow--previous"
+                class="ui-pill ui-pill--overlay ui-icon slide-arrow slide-arrow--previous"
                 aria-label="Previous photo"
                 @click="step(-1)"
             >
-                <img
-                    class="slide-arrow-art"
-                    src="/design-assets/figma/slider-left.svg"
-                    alt=""
-                    aria-hidden="true"
-                />
+                <GalleryIcon name="left" />
             </button>
             <button
                 v-if="arrows && (loop || slide < images.length - 1)"
                 type="button"
-                class="ui-pill ui-icon slide-arrow slide-arrow--next"
+                class="ui-pill ui-pill--overlay ui-icon slide-arrow slide-arrow--next"
                 aria-label="Next photo"
                 @click="step(1)"
             >
-                <img
-                    class="slide-arrow-art"
-                    src="/design-assets/figma/slider-right.svg"
-                    alt=""
-                    aria-hidden="true"
-                />
+                <GalleryIcon name="right" />
             </button>
             <div class="slide-dots" aria-label="Choose photo">
                 <button

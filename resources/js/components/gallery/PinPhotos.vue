@@ -147,7 +147,9 @@ defineExpose({ goBack });
         </button>
         <PhotoDropzone v-if="adding" :limits="limits" @files="add" />
         <template v-else>
-            <div
+            <TransitionGroup
+                tag="div"
+                name="photo-tile"
                 class="pin-photo-grid"
                 :class="{ 'is-reordering': reordering }"
                 role="list"
@@ -188,7 +190,7 @@ defineExpose({ goBack });
                     <div v-if="!reordering" class="photo-tile-actions">
                         <button
                             type="button"
-                            class="ui-pill"
+                            class="ui-pill ui-pill--overlay"
                             :disabled="index === 0"
                             @click="move(image.key, 0)"
                         >
@@ -196,7 +198,7 @@ defineExpose({ goBack });
                         </button>
                         <button
                             type="button"
-                            class="ui-pill"
+                            class="ui-pill ui-pill--overlay"
                             @click="
                                 items = items.filter(
                                     (item) => item.key !== image.key,
@@ -208,13 +210,13 @@ defineExpose({ goBack });
                     </div>
                     <span
                         v-else
-                        class="photo-move-indicator"
+                        class="ui-pill ui-icon ui-pill--static photo-move-indicator"
                         aria-hidden="true"
                     >
                         <GalleryIcon name="move" />
                     </span>
                 </div>
-            </div>
+            </TransitionGroup>
             <p
                 v-if="items.length > limits.max_images"
                 class="photo-limit-message"
@@ -249,7 +251,7 @@ defineExpose({ goBack });
                 <button
                     type="button"
                     class="ui-pill ui-pill--dark"
-                    :disabled="!valid || (!changed && !reordering)"
+                    :disabled="!valid || !changed"
                     @click="confirm = 'save'"
                 >
                     save

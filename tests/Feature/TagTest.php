@@ -52,11 +52,16 @@ class TagTest extends TestCase
             ['pin_id' => $pinId, 'tag_id' => $otherTag->id],
         ]);
 
+        $secondPinId = DB::table('pins')->insertGetId(['date' => '2026-12-07']);
+        DB::table('pin_tags')->insert(['pin_id' => $secondPinId, 'tag_id' => $tag->id]);
+
         $this->deleteJson(route('tags.delete', $tag))->assertCreated();
 
         $this->assertDatabaseMissing('tags', ['id' => $tag->id]);
         $this->assertDatabaseMissing('pin_tags', ['tag_id' => $tag->id]);
         $this->assertDatabaseHas('images', ['id' => $imageId]);
+        $this->assertDatabaseHas('pins', ['id' => $pinId]);
+        $this->assertDatabaseHas('pins', ['id' => $secondPinId]);
         $this->assertDatabaseHas('tags', ['id' => $otherTag->id]);
         $this->assertDatabaseHas('pin_tags', ['pin_id' => $pinId, 'tag_id' => $otherTag->id]);
     }
