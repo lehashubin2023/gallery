@@ -15,7 +15,6 @@ Route::put('/tags/{tag}', [TagController::class, 'edit'])->name('tags.edit');
 Route::delete('/tags/{tag}', [TagController::class, 'delete'])->name('tags.delete');
 
 Route::get('/images', [HomeController::class, 'getNext'])->name('images.get-next');
-Route::delete('/images/{image}', [ImageController::class, 'delete'])->name('images.delete');
 
 Route::get('/pins/{pin}', [PinController::class, 'get'])->name('pins.get');
 Route::put('/pins/{pin}', [PinController::class, 'edit'])->name('pins.edit');
