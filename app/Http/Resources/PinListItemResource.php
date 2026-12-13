@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /** @mixin Pin */
-class PinIndexResource extends JsonResource
+class PinListItemResource extends JsonResource
 {
     /**
      * Transform the resource into an array.
