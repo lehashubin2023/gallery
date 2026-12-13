@@ -8,11 +8,13 @@ use App\Http\Resources\PinListItemResource;
 use App\Http\Resources\TagResource;
 use App\Models\Tag;
 use Inertia\Response;
+use Spatie\RouteAttributes\Attributes\Get;
 
 class HomeController extends Controller
 {
     const PER_PAGE = 12;
 
+    #[Get('/', name: 'home')]
     public function index(IndexRequest $request, GetPins $getPins): Response
     {
         $filters = $request->validated();
@@ -26,7 +28,8 @@ class HomeController extends Controller
         ]);
     }
 
-    public function getNext(IndexRequest $request, GetPins $getPins): \Illuminate\Http\Response
+    #[Get('/images', name: 'home.images')]
+    public function getImages(IndexRequest $request, GetPins $getPins): \Illuminate\Http\Response
     {
         $pins = $getPins->exec($request->validated(), self::PER_PAGE);
 

@@ -16,6 +16,7 @@
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0",
         "laravel/wayfinder": "^0.1.14",
+        "spatie/laravel-route-attributes": "^1.28",
         "teamtnt/laravel-scout-tntsearch-driver": "^16.2"
     },
     "require-dev": {

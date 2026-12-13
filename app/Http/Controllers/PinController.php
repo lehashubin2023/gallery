@@ -13,9 +13,15 @@ use App\Models\Pin;
 use App\Models\Tag;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Spatie\RouteAttributes\Attributes\Delete;
+use Spatie\RouteAttributes\Attributes\Get;
+use Spatie\RouteAttributes\Attributes\Prefix;
+use Spatie\RouteAttributes\Attributes\Put;
 
+#[Prefix('pins')]
 class PinController extends Controller
 {
+    #[Get('/{pin}', name: 'pins.get')]
     public function get(Pin $pin): Response
     {
         $pin->load(['tags', 'images']);
@@ -26,6 +32,7 @@ class PinController extends Controller
         ]);
     }
 
+    #[Put('/{pin}', name: 'pins.edit')]
     public function edit(EditRequest $request, Pin $pin, EditPin $editPin, EditPinImages $editPinImages): Response
     {
         // TODO: Review — metadata, additions, deletions and order are saved atomically.
@@ -37,13 +44,14 @@ class PinController extends Controller
             $editPin->exec($pin, EditPinDTO::fromArray($request->validated()));
         });
 
-        return response(status: 201);
+        return response([], status: 204); // TODO: check status
     }
 
+    #[Delete('/{pin}', name: 'pins.delete')]
     public function delete(Pin $pin, DeletePin $deletePin): Response
     {
         $deletePin->exec($pin);
 
-        return response(status: 201);
+        return response([], status: 204);
     }
 }
