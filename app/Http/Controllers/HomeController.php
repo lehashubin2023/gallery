@@ -18,7 +18,7 @@ class HomeController extends Controller
         $filters = $request->validated();
         $pins = $getPins->exec($filters, self::PER_PAGE);
 
-        return inertia('Welcome', [
+        return inertia('Home', [
             'pins' => PinListItemResource::collection($pins)->resolve(),
             'tags' => TagResource::collection(Tag::get())->resolve(),
             'filters' => $filters,
