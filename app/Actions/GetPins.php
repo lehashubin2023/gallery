@@ -5,7 +5,7 @@ namespace App\Actions;
 use App\Models\Pin;
 use Illuminate\Database\Eloquent\Collection;
 
-class GetIndexPins
+class GetPins
 {
     /**
      * @param  array{sort_by?: 'asc'|'desc'|null, search_query?: string|null, tags?: array<int, int|string>|null, last?: int|string|null}  $filters
