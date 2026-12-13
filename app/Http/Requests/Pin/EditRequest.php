@@ -27,11 +27,10 @@ class EditRequest extends FormRequest
             'date' => 'sometimes|required|date_format:Y-m-d',
             'tags' => 'sometimes|array|max:100',
             'tags.*' => 'integer|distinct|exists:tags,id',
-            // TODO: Review — optional full image order also defines removals and the cover.
-            'image_order' => 'required_with:images|array|min:1|max:'.config('gallery.max_images_per_pin'),
-            'image_order.*' => ['required', 'string', 'distinct', 'regex:/^(?:[1-9][0-9]*|new:(?:0|[1-9][0-9]*))$/'],
             'images' => 'sometimes|array|min:1|max:'.config('gallery.max_images_per_pin'),
             'images.*' => 'image|max:'.config('gallery.max_image_size_kb'),
+            'image_order' => 'required_with:images|array|min:1|max:'.config('gallery.max_images_per_pin'),
+            'image_order.*' => ['required', 'string', 'distinct', 'regex:/^(?:[1-9][0-9]*|new:(?:0|[1-9][0-9]*))$/'],
         ];
     }
 }
