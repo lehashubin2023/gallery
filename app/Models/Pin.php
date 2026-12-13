@@ -2,23 +2,26 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\WithoutTimestamps;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Support\Carbon;
 use Laravel\Scout\Searchable;
 
-/** @property Carbon $date */
+#[Fillable(['title', 'date'])]
+#[WithoutTimestamps]
 class Pin extends Model
 {
-    use Searchable;
-
-    public $timestamps = false;
+    use Searchable, HasFactory;
 
     protected function casts(): array
     {
-        return ['date' => 'date:Y-m-d'];
+        return [
+            'date' => 'date:Y-m-d'
+        ];
     }
 
     /**
@@ -33,8 +36,6 @@ class Pin extends Model
             'title' => $this->title,
         ];
     }
-
-    protected $fillable = ['title', 'date'];
 
     /** @return BelongsToMany<Tag, $this> */
     public function tags(): BelongsToMany

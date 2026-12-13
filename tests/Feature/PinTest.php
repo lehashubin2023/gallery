@@ -42,7 +42,7 @@ class PinTest extends TestCase
         $filters = ['tags' => [(string) $tag->id], 'search_query' => 'Sunset', 'sort_by' => 'asc'];
 
         $this->get(route('home', $filters))->assertOk()->assertInertia(fn (Assert $page) => $page
-            ->component('Welcome')
+            ->component('Home')
             ->has('pins', 2)
             ->where('pins.0.id', $first->id)
             ->where('pins.1.id', $second->id)
