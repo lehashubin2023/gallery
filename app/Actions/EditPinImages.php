@@ -2,6 +2,7 @@
 
 namespace App\Actions;
 
+use App\Actions\CreatePinImage;
 use App\Jobs\DeleteImageFiles;
 use App\Models\Pin;
 use Illuminate\Http\UploadedFile;
@@ -10,7 +11,7 @@ use Illuminate\Validation\ValidationException;
 // TODO: Review — called inside the pin update transaction, with the pin locked.
 class EditPinImages
 {
-    public function __construct(private StoreImage $storeImage) {}
+    public function __construct(private CreatePinImage $createPinImage) {}
 
     /**
      * @param  list<string>  $order  Existing image IDs or new:0, new:1, ... (uploaded file indexes).
@@ -51,7 +52,7 @@ class EditPinImages
 
         foreach ($order as $index => $key) {
             if (str_starts_with($key, 'new:')) {
-                $this->storeImage->exec($uploads[(int) substr($key, 4)], $pin, $index + 1);
+                $this->createPinImage->exec($uploads[(int) substr($key, 4)], $pin, $index + 1);
             } else {
                 $images->get((int) $key)->update(['position' => $index + 1]);
             }

@@ -20,8 +20,8 @@ class PinResource extends JsonResource
             'id' => $this->id,
             'title' => $this->title,
             'date' => $this->date->toDateString(),
-            'images' => $this->whenLoaded('images', fn () => ImageResource::collection($this->images)),
-            'tags' => $this->whenLoaded('tags', fn () => TagResource::collection($this->tags)),
+            'images' => $this->whenLoaded('images', fn () => ImageResource::collection($this->images)->resolve()),
+            'tags' => $this->whenLoaded('tags', fn () => TagResource::collection($this->tags)->resolve()),
         ];
     }
 }

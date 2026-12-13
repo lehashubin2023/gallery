@@ -309,7 +309,7 @@ async function save() {
     error.value = '';
 
     try {
-        await galleryRequest(props.pin ? `/pins/${props.pin.id}` : '/upload', {
+        await galleryRequest(props.pin ? `/pins/${props.pin.id}` : '/pins', {
             method: 'POST',
             body: pinFormData(
                 title.value,

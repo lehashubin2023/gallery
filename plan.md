@@ -9,3 +9,4 @@ Post::search('Bugs Bunny')->get();
 php artisan scout:status
 
 - возможно использовать франкен
+- Для тегов добавить dto

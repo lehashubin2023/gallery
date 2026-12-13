@@ -11,10 +11,12 @@ class DeletePin
     public function exec(Pin $pin): void
     {
         DB::transaction(function () use ($pin) {
-            /** @var list<string> $names */
-            $names = $pin->images()->pluck('name')->all();
+            $names = $pin->images()
+                ->pluck('name')
+                ->all();
 
-            $pin->images()->delete();
+            $pin->images()
+                ->delete();
             $pin->delete();
 
             DeleteImageFiles::dispatch($names)->afterCommit();
