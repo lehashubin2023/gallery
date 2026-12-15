@@ -2,35 +2,30 @@
 
 namespace App\Actions;
 
-use App\Actions\CreatePinImage;
 use App\DTOs\CreatePinDTO;
 use App\Models\Pin;
 use Illuminate\Support\Facades\DB;
 
 class CreatePin
 {
-    public function __construct(private CreatePinImage $createPinImage) 
-    {}
+    public function __construct(private CreatePinImage $createPinImage) {}
 
-    public function exec(CreatePinDTO $createPinDto, array $uploadedImages = []): Pin
+    public function exec(CreatePinDTO $createPinDto): Pin
     {
-        return DB::transaction(function () use ($createPinDto, $uploadedImages) {
+        return DB::transaction(function () use ($createPinDto) {
             $pin = Pin::create($createPinDto->toArray());
-            $pin->tags()
-                ->sync($createPinDto->tags);
+            $pin->tags()->sync($createPinDto->tags->ids);
 
-            if (! empty($uploadedImages)) {
-                $this->createImages($pin, $uploadedImages);
-            }
+            $this->createImages($pin, $createPinDto);
 
             return $pin;
         });
     }
 
-    private function createImages(Pin $pin, array $uploadedImages): void
+    public function createImages(Pin $pin, CreatePinDTO $createPinDto): void
     {
-        foreach (array_values($uploadedImages) as $index => $image) {
-            $this->createPinImage->exec($image, $pin, $index + 1);
+        foreach ($createPinDto->images as $image) {
+            $this->createPinImage->exec($pin, $image);
         }
     }
 }

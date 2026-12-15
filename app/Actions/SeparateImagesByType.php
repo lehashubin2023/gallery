@@ -2,22 +2,28 @@
 
 namespace App\Actions;
 
+use App\DTOs\ExistingPinImageDTO;
+use App\DTOs\NewPinImageDTO;
+use Illuminate\Http\UploadedFile;
+
 class SeparateImagesByType
 {
     /**
      * @param  list<string>  $order  Existing image IDs or new:0, new:1, ... (uploaded file indexes).
-     * @return array{list<array{id: int, position: int}>, list<array{id: int, position: int}>}
+     * @param  list<UploadedFile>  $uploads
+     * @return array{list<NewPinImageDTO>, list<ExistingPinImageDTO>}
      */
-    public function exec(array $order): array
+    public function exec(array $order, array $uploads): array
     {
         $new = [];
         $existing = [];
 
-        foreach ($order as $position => $key) {
+        foreach ($order as $index => $key) {
             if (str_starts_with($key, 'new:')) {
-                $new[] = ['id' => (int) substr($key, 4), 'position' => $position];
+                $uploadIndex = (int) substr($key, 4);
+                $new[] = new NewPinImageDTO($uploads[$uploadIndex], $index + 1);
             } else {
-                $existing[] = ['id' => (int) $key, 'position' => $position];
+                $existing[] = new ExistingPinImageDTO((int) $key, $index + 1);
             }
         }
 

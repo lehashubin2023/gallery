@@ -12,8 +12,8 @@ class EditPinDTOTest extends TestCase
         $dto = EditPinDTO::fromArray(['date' => '2026-12-06', 'tags' => ['2', 3]]);
 
         $this->assertSame(['date' => '2026-12-06'], $dto->toArray());
-        $this->assertSame([2, 3], $dto->tags);
-        $this->assertSame([], EditPinDTO::fromArray([])->tags);
+        $this->assertSame([2, 3], $dto->tags->ids);
+        $this->assertSame([], EditPinDTO::fromArray([])->tags->ids);
         $this->assertSame(['date' => date('Y-m-d')], EditPinDTO::fromArray([])->toArray());
     }
 
@@ -22,6 +22,6 @@ class EditPinDTOTest extends TestCase
         $dto = EditPinDTO::fromArray(['title' => null, 'tags' => []]);
 
         $this->assertSame(['title' => null, 'date' => date('Y-m-d')], $dto->toArray());
-        $this->assertSame([], $dto->tags);
+        $this->assertSame([], $dto->tags->ids);
     }
 }

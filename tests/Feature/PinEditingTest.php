@@ -93,6 +93,20 @@ class PinEditingTest extends TestCase
         Storage::disk('public')->assertExists($existing->name);
     }
 
+    public function test_out_of_range_upload_index_is_rejected_before_resolving_the_file(): void
+    {
+        $pin = Pin::create(['date' => '2026-01-01']);
+        $existing = $this->image($pin, 1);
+
+        $this->post(route('pins.edit', $pin), [
+            '_method' => 'PUT',
+            'image_order' => ['new:1'],
+            'images' => [UploadedFile::fake()->image('first.jpg')],
+        ], ['Accept' => 'application/json'])->assertUnprocessable()->assertJsonValidationErrors('image_order');
+
+        $this->assertSame([$existing->id], $pin->images()->pluck('id')->all());
+    }
+
     public function test_editor_removes_only_omitted_images_after_commit(): void
     {
         $pin = Pin::create(['date' => '2026-01-01']);

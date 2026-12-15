@@ -27,10 +27,7 @@ class PinController extends Controller
     #[Post('/', name: 'pins.create')]
     public function create(CreateRequest $request, CreatePin $createPin): Response
     {
-        $createPin->exec(
-            CreatePinDTO::fromArray($request->toArray()),
-            $request->file('images')
-        );
+        $createPin->exec(CreatePinDTO::fromArray($request->validated()));
 
         return response([], status: 201);
     }
@@ -56,7 +53,6 @@ class PinController extends Controller
                 $pin,
                 $request->newImages,
                 $request->existingImages,
-                $request->uploads(),
             );
         }
 

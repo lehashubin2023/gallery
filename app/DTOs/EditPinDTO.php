@@ -4,11 +4,10 @@ namespace App\DTOs;
 
 readonly class EditPinDTO
 {
-    /** @param list<int>|null $tags */
     private function __construct(
         public ?string $title,
         public ?string $date,
-        public ?array $tags,
+        public PinTagsDTO $tags,
         private bool $hasTitle,
     ) {}
 
@@ -18,7 +17,7 @@ readonly class EditPinDTO
         return new self(
             title: $data['title'] ?? null,
             date: $data['date'] ?? date('Y-m-d'),
-            tags: isset($data['tags']) ? array_values(array_map('intval', $data['tags'])) : [],
+            tags: PinTagsDTO::fromIds($data['tags'] ?? []),
             hasTitle: array_key_exists('title', $data),
         );
     }

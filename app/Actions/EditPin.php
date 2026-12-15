@@ -12,7 +12,7 @@ class EditPin
     {
         DB::transaction(function () use ($pin, $editPinDto) {
             $pin->update($editPinDto->toArray());
-            $pin->tags()->sync($editPinDto->tags);
+            $pin->tags()->sync($editPinDto->tags->ids);
         });
     }
 }

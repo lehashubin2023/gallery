@@ -20,6 +20,15 @@ class TagTest extends TestCase
         $this->assertNotEmpty($tags->first()->title);
     }
 
+    public function test_tag_can_be_created_with_its_title(): void
+    {
+        $response = $this->postJson(route('tags.create'), ['title' => 'Nature'])->assertCreated();
+
+        $tag = Tag::sole();
+        $this->assertSame('Nature', $tag->title);
+        $response->assertExactJson(['id' => $tag->id, 'title' => 'Nature']);
+    }
+
     public function test_tag_can_be_renamed_and_returns_its_updated_title(): void
     {
         $tag = Tag::factory()->create(['title' => 'Nature']);

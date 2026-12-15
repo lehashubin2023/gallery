@@ -3,18 +3,19 @@
 namespace App\Http\Requests\Pin;
 
 use App\Actions\SeparateImagesByType;
+use App\DTOs\ExistingPinImageDTO;
+use App\DTOs\NewPinImageDTO;
 use App\Models\Pin;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Validator;
 
 class EditRequest extends FormRequest
 {
-    /** @var list<array{id: int, position: int}> */
+    /** @var list<NewPinImageDTO> */
     public array $newImages = [];
 
-    /** @var list<array{id: int, position: int}> */
+    /** @var list<ExistingPinImageDTO> */
     public array $existingImages = [];
 
     /**
@@ -53,15 +54,19 @@ class EditRequest extends FormRequest
                     return;
                 }
 
-                [$new, $existing] = $separateImagesByType->exec($this->validated('image_order'));
+                $order = $this->validated('image_order');
+                $uploads = array_values($this->validated('images', []));
+                $newKeys = array_filter($order, fn (string $key) => str_starts_with($key, 'new:'));
+                $expectedKeys = array_map(fn (int $index) => "new:$index", array_keys($uploads));
 
-                if (collect($new)->pluck('id')->sort()->values()->all() !== array_keys($this->uploads())) {
+                if (count($newKeys) !== count($expectedKeys) || array_diff($expectedKeys, $newKeys)) {
                     $validator->errors()->add('image_order', 'Every uploaded image must appear exactly once in the order.');
 
                     return;
                 }
 
-                /** @var Pin $pin */
+                [$new, $existing] = $separateImagesByType->exec($order, $uploads);
+
                 $pin = $this->route('pin');
                 if ($existing && $pin->images()->whereKey(array_column($existing, 'id'))->count() !== count($existing)) {
                     $validator->errors()->add('image_order', 'Every existing image must belong to this pin.');
@@ -73,11 +78,5 @@ class EditRequest extends FormRequest
                 $this->existingImages = $existing;
             },
         ];
-    }
-
-    /** @return list<UploadedFile> */
-    public function uploads(): array
-    {
-        return array_values($this->file('images', []));
     }
 }

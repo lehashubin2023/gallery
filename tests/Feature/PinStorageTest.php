@@ -42,11 +42,11 @@ class PinStorageTest extends TestCase
     {
         Bus::fake();
         $tag = Tag::factory()->create();
-        $this->postJson(route('upload'), [
+        $this->postJson(route('pins.create'), [
             'images' => [UploadedFile::fake()->image('one.jpg'), UploadedFile::fake()->image('two.jpg')],
             'title' => 'Coast',
             'date' => '2026-11-30',
-            'tags' => [$tag->id],
+            'tags' => [(string) $tag->id],
         ])->assertCreated();
         $this->assertDatabaseCount('pins', 1);
         $firstPin = Pin::firstOrFail();
@@ -55,7 +55,7 @@ class PinStorageTest extends TestCase
         $this->assertSame([$tag->id], $firstPin->tags->modelKeys());
         $this->assertSame([1, 2], $firstPin->images->pluck('position')->all());
 
-        $this->postJson(route('upload'), [
+        $this->postJson(route('pins.create'), [
             'images' => [UploadedFile::fake()->image('three.jpg'), UploadedFile::fake()->image('four.jpg'), UploadedFile::fake()->image('five.jpg')],
         ])->assertCreated();
         $this->assertDatabaseCount('pins', 2);
