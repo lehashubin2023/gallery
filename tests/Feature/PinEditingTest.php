@@ -12,7 +12,6 @@ use Inertia\Testing\AssertableInertia as Assert;
 use RuntimeException;
 use Tests\TestCase;
 
-// TODO: Review — regression coverage for the editor's atomic multipart API.
 class PinEditingTest extends TestCase
 {
     use DatabaseMigrations;
@@ -44,7 +43,7 @@ class PinEditingTest extends TestCase
             'title' => 'New', 'date' => '2026-12-01', 'tags' => [$tag->id],
             'image_order' => [(string) $second->id, 'new:0', (string) $first->id],
             'images' => [UploadedFile::fake()->image('added.jpg')],
-        ], ['Accept' => 'application/json'])->assertCreated();
+        ], ['Accept' => 'application/json'])->assertNoContent();
 
         $images = $pin->images()->get();
         $this->assertSame([1, 2, 3], $images->pluck('position')->all());
@@ -58,13 +57,49 @@ class PinEditingTest extends TestCase
         $this->getJson(route('pins.get', $pin))->assertOk()->assertJsonPath('pin.images.0.url', $second->url);
     }
 
+    public function test_uploads_keep_their_requested_positions_when_reordered(): void
+    {
+        $pin = Pin::create(['date' => '2026-01-01']);
+        $existing = $this->image($pin, 1);
+        $first = UploadedFile::fake()->image('first.jpg');
+        $second = UploadedFile::fake()->image('second.jpg');
+
+        $this->post(route('pins.edit', $pin), [
+            '_method' => 'PUT',
+            'image_order' => ['new:1', (string) $existing->id, 'new:0'],
+            'images' => [$first, $second],
+        ], ['Accept' => 'application/json'])->assertNoContent();
+
+        $this->assertSame(
+            [$second->hashName(), $existing->name, $first->hashName()],
+            $pin->images()->pluck('name')->all(),
+        );
+    }
+
+    public function test_missing_upload_in_order_is_rejected_before_updating_the_pin(): void
+    {
+        $pin = Pin::create(['title' => 'Old', 'date' => '2026-01-01']);
+        $existing = $this->image($pin, 1);
+
+        $this->post(route('pins.edit', $pin), [
+            '_method' => 'PUT',
+            'title' => 'Changed',
+            'image_order' => ['new:0'],
+            'images' => [UploadedFile::fake()->image('first.jpg'), UploadedFile::fake()->image('second.jpg')],
+        ], ['Accept' => 'application/json'])->assertUnprocessable()->assertJsonValidationErrors('image_order');
+
+        $this->assertSame('Old', $pin->fresh()->title);
+        $this->assertSame([$existing->id], $pin->images()->pluck('id')->all());
+        Storage::disk('public')->assertExists($existing->name);
+    }
+
     public function test_editor_removes_only_omitted_images_after_commit(): void
     {
         $pin = Pin::create(['date' => '2026-01-01']);
         $first = $this->image($pin, 1);
         $second = $this->image($pin, 2);
         $other = $this->image(Pin::create(['date' => '2026-01-01']), 1);
-        $this->putJson(route('pins.edit', $pin), ['image_order' => [(string) $second->id]])->assertCreated();
+        $this->putJson(route('pins.edit', $pin), ['image_order' => [(string) $second->id]])->assertNoContent();
         $this->assertModelMissing($first);
         $this->assertSame(1, $second->fresh()->position);
         Storage::disk('public')->assertMissing($first->name);
@@ -92,7 +127,7 @@ class PinEditingTest extends TestCase
     {
         config(['gallery.max_images_per_pin' => 2]);
         $this->get(route('home'))->assertInertia(fn (Assert $page) => $page->where('upload_limits.max_images', 2));
-        $this->postJson(route('upload'), ['images' => [UploadedFile::fake()->image('1.jpg'), UploadedFile::fake()->image('2.jpg'), UploadedFile::fake()->image('3.jpg')]])
+        $this->postJson(route('pins.create'), ['images' => [UploadedFile::fake()->image('1.jpg'), UploadedFile::fake()->image('2.jpg'), UploadedFile::fake()->image('3.jpg')]])
             ->assertUnprocessable()->assertJsonValidationErrors('images');
         $pin = Pin::create(['date' => '2026-01-01']);
         $first = $this->image($pin, 1);

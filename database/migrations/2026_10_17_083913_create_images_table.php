@@ -16,17 +16,11 @@ return new class extends Migration
             $table->foreignId('pin_id')->constrained()->restrictOnDelete();
 
             $table->string('name');
-            $table->tinyInteger('is_minified')
-                ->default(0)
-                ->unsigned();
-            $table->tinyInteger('is_copied_to_reserve_storage')
-                ->default(0)
-                ->unsigned();
             $table->tinyInteger('position')
                 ->default(1)
                 ->unsigned();
 
-            $table->unique(['pin_id', 'position']);
+            $table->index(['pin_id', 'position']);
         });
     }
 

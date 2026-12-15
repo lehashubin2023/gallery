@@ -120,22 +120,24 @@ class PinTest extends TestCase
     public function test_pin_update_preserves_omitted_title_and_defaults_omitted_date_and_tags(): void
     {
         $pin = $this->pin();
+        $imageIds = $pin->images()->pluck('id')->all();
         $tag = Tag::factory()->create();
         $this->putJson(route('pins.edit', $pin), ['title' => 'Mountains', 'date' => '2026-11-30', 'tags' => [$tag->id]])
-            ->assertCreated();
+            ->assertNoContent();
         $this->assertSame('Mountains', $pin->fresh()->title);
         $this->assertSame('2026-11-30', $pin->fresh()->date->toDateString());
         $this->assertSame([$tag->id], $pin->tags()->pluck('tags.id')->all());
 
-        $this->putJson(route('pins.edit', $pin), ['date' => '2026-12-01'])->assertCreated();
+        $this->putJson(route('pins.edit', $pin), ['date' => '2026-12-01'])->assertNoContent();
         $this->assertSame('Mountains', $pin->fresh()->title);
         $this->assertSame('2026-12-01', $pin->fresh()->date->toDateString());
         $this->assertSame(0, $pin->tags()->count());
 
-        $this->putJson(route('pins.edit', $pin), ['title' => null, 'tags' => []])->assertCreated();
+        $this->putJson(route('pins.edit', $pin), ['title' => null, 'tags' => []])->assertNoContent();
         $this->assertNull($pin->fresh()->title);
         $this->assertSame(date('Y-m-d'), $pin->fresh()->date->toDateString());
         $this->assertSame(0, $pin->tags()->count());
+        $this->assertSame($imageIds, $pin->images()->pluck('id')->all());
     }
 
     public function test_invalid_tag_and_date_return_validation_errors_without_partial_updates(): void

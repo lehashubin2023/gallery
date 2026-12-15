@@ -12,14 +12,16 @@ class CreatePin
     public function __construct(private CreatePinImage $createPinImage) 
     {}
 
-    public function exec(CreatePinDTO $createPinDto, array $uploadedImages): Pin
+    public function exec(CreatePinDTO $createPinDto, array $uploadedImages = []): Pin
     {
         return DB::transaction(function () use ($createPinDto, $uploadedImages) {
             $pin = Pin::create($createPinDto->toArray());
             $pin->tags()
                 ->sync($createPinDto->tags);
 
-            $this->createImages($pin, $uploadedImages);
+            if (! empty($uploadedImages)) {
+                $this->createImages($pin, $uploadedImages);
+            }
 
             return $pin;
         });

@@ -2,66 +2,63 @@
 
 namespace App\Actions;
 
-use App\Actions\CreatePinImage;
-use App\Jobs\DeleteImageFiles;
+use App\Models\Image;
 use App\Models\Pin;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
-// TODO: Review — called inside the pin update transaction, with the pin locked.
 class EditPinImages
 {
     public function __construct(private CreatePinImage $createPinImage) {}
 
     /**
-     * @param  list<string>  $order  Existing image IDs or new:0, new:1, ... (uploaded file indexes).
+     * @param  list<array{id: int, position: int}>  $new
+     * @param  list<array{id: int, position: int}>  $existing
      * @param  list<UploadedFile>  $uploads
      */
-    public function exec(Pin $pin, array $order, array $uploads): void
+    public function exec(Pin $pin, array $new, array $existing, array $uploads): void
     {
-        $images = $pin->images()->lockForUpdate()->get()->keyBy('id');
-        $existingIds = [];
-        $newIndexes = [];
+        DB::transaction(function () use ($new, $existing, $uploads, $pin) {
+            $this->removeImages(
+                $pin->images()
+                    ->whereNotIn('id', array_column($existing, 'id'))
+                    ->get()
+            );
+            $this->createImages($new, $pin, $uploads);
+            $this->updateImages($existing);
+        });
+    }
 
-        foreach ($order as $key) {
-            if (str_starts_with($key, 'new:')) {
-                $newIndexes[] = (int) substr($key, 4);
-            } else {
-                $id = (int) $key;
-                if (! $images->has($id)) {
-                    throw ValidationException::withMessages(['image_order' => 'An image no longer belongs to this pin. Reload it and try again.']);
-                }
-                $existingIds[] = $id;
-            }
+    /**
+     * @param  list<array{id: int, position: int}>  $new
+     * @param  list<UploadedFile>  $uploads
+     */
+    private function createImages(array $new, Pin $pin, array $uploads): void
+    {
+        foreach ($new as $image) {
+            $this->createPinImage->exec($uploads[$image['id']], $pin, $image['position'] + 1);
         }
+    }
 
-        sort($newIndexes);
-        if ($newIndexes !== array_keys($uploads)) {
-            throw ValidationException::withMessages(['image_order' => 'Every uploaded image must appear exactly once in the order.']);
+    /** @param list<array{id: int, position: int}> $existing */
+    private function updateImages(array $existing): void
+    {
+        foreach ($existing as $image) {
+            Image::where('id', $image['id'])->update(['position' => $image['position'] + 1]);
         }
+    }
 
-        $removed = $images->except($existingIds);
-        foreach ($removed as $image) {
+    /** @param Collection<int, Image> $images */
+    private function removeImages(Collection $images): void
+    {
+        foreach ($images as $image) {
             $image->delete();
         }
 
-        // Avoid collisions with the unique (pin_id, position) index when swapping images.
-        foreach ($images->only($existingIds)->values() as $index => $image) {
-            $image->update(['position' => 128 + $index]);
-        }
-
-        foreach ($order as $index => $key) {
-            if (str_starts_with($key, 'new:')) {
-                $this->createPinImage->exec($uploads[(int) substr($key, 4)], $pin, $index + 1);
-            } else {
-                $images->get((int) $key)->update(['position' => $index + 1]);
-            }
-        }
-
-        if ($removed->isNotEmpty()) {
-            /** @var list<string> $names */
-            $names = $removed->pluck('name')->all();
-            DeleteImageFiles::dispatch($names)->afterCommit();
+        if ($images->isNotEmpty()) {
+            DB::afterCommit(fn () => Storage::disk('public')->delete($images->pluck('name')->all()));
         }
     }
 }

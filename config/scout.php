@@ -262,7 +262,6 @@ return [
         ],
     ],
 
-    // TODO: add description
     'tntsearch' => [
         // Directory where the TNTSearch index files (SQLite .index files)
         // are written and read from. Defaults to the app's storage path;
