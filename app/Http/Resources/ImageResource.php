@@ -10,9 +10,9 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class ImageResource extends JsonResource
 {
     /**
-     * Transform the resource into an array.
+     * Expose the image ID, display position and public URL.
      *
-     * @return array<string, mixed>
+     * @return array{id: int, position: int, url: string}
      */
     public function toArray(Request $request): array
     {

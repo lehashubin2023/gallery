@@ -14,6 +14,9 @@ class HomeController extends Controller
 {
     const PER_PAGE = 12;
 
+    /**
+     * Render the gallery with the first page of results, available tags and active filters.
+     */
     #[Get('/', name: 'home')]
     public function index(IndexRequest $request, GetPins $getPins): Response
     {
@@ -28,6 +31,9 @@ class HomeController extends Controller
         ]);
     }
 
+    /**
+     * Return a page of matching pins and the last ID for the next request.
+     */
     #[Get('/images', name: 'home.images')]
     public function getImages(IndexRequest $request, GetPins $getPins): \Illuminate\Http\Response
     {

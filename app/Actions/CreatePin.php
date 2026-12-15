@@ -10,6 +10,9 @@ class CreatePin
 {
     public function __construct(private CreatePinImage $createPinImage) {}
 
+    /**
+     * Create a pin with its tags and images in the submitted order.
+     */
     public function exec(CreatePinDTO $createPinDto): Pin
     {
         return DB::transaction(function () use ($createPinDto) {
@@ -22,6 +25,9 @@ class CreatePin
         });
     }
 
+    /**
+     * Store each upload at the one-based position assigned by the pin DTO.
+     */
     public function createImages(Pin $pin, CreatePinDTO $createPinDto): void
     {
         foreach ($createPinDto->images as $image) {

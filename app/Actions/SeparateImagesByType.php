@@ -9,6 +9,8 @@ use Illuminate\Http\UploadedFile;
 class SeparateImagesByType
 {
     /**
+     * Split a validated order into uploads and retained images, preserving one-based positions.
+     *
      * @param  list<string>  $order  Existing image IDs or new:0, new:1, ... (uploaded file indexes).
      * @param  list<UploadedFile>  $uploads
      * @return array{list<NewPinImageDTO>, list<ExistingPinImageDTO>}

@@ -15,7 +15,11 @@ readonly class CreatePinDTO
         private bool $hasTitle,
     ) {}
 
-    /** @param array{title?: string|null, date?: string, tags?: array<int, int|string>, images?: array<int, UploadedFile>} $data */
+    /**
+     * Normalize tag IDs and assign consecutive positions to files in upload order.
+     *
+     * @param  array{title?: string|null, date?: string, tags?: array<int, int|string>, images?: array<int, UploadedFile>}  $data
+     */
     public static function fromArray(array $data): self
     {
         $images = [];
@@ -33,7 +37,11 @@ readonly class CreatePinDTO
         );
     }
 
-    /** @return array{title?: string|null, date?: string} */
+    /**
+     * Return only the columns stored on the pin itself.
+     *
+     * @return array{title?: string|null, date: string|null}
+     */
     public function toArray(): array
     {
         $attributes = [];

@@ -27,7 +27,7 @@ class HandleInertiaRequests extends Middleware
     }
 
     /**
-     * Define the props that are shared by default.
+     * Share the image count and file size limits with every Inertia page.
      *
      * @see https://inertiajs.com/shared-data
      *

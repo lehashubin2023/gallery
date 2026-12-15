@@ -6,7 +6,11 @@ readonly class TagDTO
 {
     public function __construct(public string $title) {}
 
-    /** @return array{title: string} */
+    /**
+     * Return the writable attributes shared by tag creation and renaming.
+     *
+     * @return array{title: string}
+     */
     public function toArray(): array
     {
         return ['title' => $this->title];

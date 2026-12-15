@@ -5,7 +5,6 @@ namespace App\Http\Requests\Pin;
 use App\Actions\SeparateImagesByType;
 use App\DTOs\ExistingPinImageDTO;
 use App\DTOs\NewPinImageDTO;
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Validator;
@@ -27,9 +26,9 @@ class EditRequest extends FormRequest
     }
 
     /**
-     * Get the validation rules that apply to the request.
+     * Validate pin fields and the syntax of each image reference before checking the order.
      *
-     * @return array<string, ValidationRule|array<mixed>|string>
+     * @return array<string, string|list<string>>
      */
     public function rules(): array
     {
@@ -45,7 +44,11 @@ class EditRequest extends FormRequest
         ];
     }
 
-    /** @return list<\Closure> */
+    /**
+     * Validate upload references and image ownership before exposing both DTO lists.
+     *
+     * @return list<\Closure(Validator): void>
+     */
     public function after(SeparateImagesByType $separateImagesByType): array
     {
         return [
@@ -78,6 +81,8 @@ class EditRequest extends FormRequest
     }
 
     /**
+     * Check that every uploaded file appears exactly once in the submitted order.
+     *
      * @param  list<string>  $order
      * @param  list<UploadedFile>  $uploads
      */
@@ -90,7 +95,11 @@ class EditRequest extends FormRequest
             && array_diff($expectedKeys, $newKeys) === [];
     }
 
-    /** @param list<ExistingPinImageDTO> $existing */
+    /**
+     * Check that every retained image belongs to the pin being edited.
+     *
+     * @param  list<ExistingPinImageDTO>  $existing
+     */
     private function imagesBelongToPin(array $existing): bool
     {
         if ($existing === []) {

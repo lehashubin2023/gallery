@@ -15,9 +15,9 @@ class CreateRequest extends FormRequest
     }
 
     /**
-     * Get the validation rules that apply to the request.
+     * Validate the metadata, tag IDs and required image uploads for a new pin.
      *
-     * @return array<string, ValidationRule|array<mixed>|string>
+     * @return array<string, string>
      */
     public function rules(): array
     {

@@ -24,6 +24,9 @@ use Spatie\RouteAttributes\Attributes\Put;
 #[Prefix('pins')]
 class PinController extends Controller
 {
+    /**
+     * Create a pin from the validated metadata, tags and uploads.
+     */
     #[Post('/', name: 'pins.create')]
     public function create(CreateRequest $request, CreatePin $createPin): Response
     {
@@ -32,6 +35,9 @@ class PinController extends Controller
         return response([], status: 201);
     }
 
+    /**
+     * Return the pin with ordered images, assigned tags and all available tags.
+     */
     #[Get('/{pin}', name: 'pins.get')]
     public function get(Pin $pin): Response
     {
@@ -43,6 +49,9 @@ class PinController extends Controller
         ]);
     }
 
+    /**
+     * Save the pin and apply image changes only when the request includes an image order.
+     */
     #[Put('/{pin}', name: 'pins.edit')]
     public function edit(EditRequest $request, Pin $pin, EditPin $editPin, EditPinImages $editPinImages): Response
     {
@@ -59,6 +68,9 @@ class PinController extends Controller
         return response([], status: 204);
     }
 
+    /**
+     * Remove the pin and its images.
+     */
     #[Delete('/{pin}', name: 'pins.delete')]
     public function delete(Pin $pin, DeletePin $deletePin): Response
     {

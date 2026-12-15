@@ -10,6 +10,11 @@ use Illuminate\Support\Facades\Storage;
 
 class CreatePinImage
 {
+    /**
+     * Store the original file and schedule its removal if the transaction rolls back.
+     *
+     * @throws \RuntimeException If the public disk cannot store the upload.
+     */
     public function exec(Pin $pin, NewPinImageDTO $image): Image
     {
         return DB::transaction(function () use ($pin, $image) {

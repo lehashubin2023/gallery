@@ -13,7 +13,7 @@ use Laravel\Fortify\Fortify;
 class AppServiceProvider extends ServiceProvider
 {
     /**
-     * Register any application services.
+     * Disable Fortify routes because the gallery does not use authentication.
      */
     public function register(): void
     {
@@ -23,7 +23,7 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Bootstrap any application services.
+     * Apply the gallery defaults when the application boots.
      */
     public function boot(): void
     {
@@ -31,7 +31,7 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Configure default behaviors for production-ready applications.
+     * Configure immutable dates, production safeguards and strict model checks outside production.
      */
     protected function configureDefaults(): void
     {

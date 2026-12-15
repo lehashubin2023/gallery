@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests\Tag;
 
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Unique;
 
 class EditRequest extends FormRequest
 {
@@ -17,9 +17,9 @@ class EditRequest extends FormRequest
     }
 
     /**
-     * Get the validation rules that apply to the request.
+     * Allow the current title while rejecting titles used by other tags.
      *
-     * @return array<string, ValidationRule|array<mixed>|string>
+     * @return array{title: list<string|Unique>}
      */
     public function rules(): array
     {

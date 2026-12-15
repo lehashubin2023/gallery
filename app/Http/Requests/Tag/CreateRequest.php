@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests\Tag;
 
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Unique;
 
 class CreateRequest extends FormRequest
 {
@@ -17,9 +17,9 @@ class CreateRequest extends FormRequest
     }
 
     /**
-     * Get the validation rules that apply to the request.
+     * Require a title that is unique across all tags.
      *
-     * @return array<string, ValidationRule|array<mixed>|string>
+     * @return array{title: list<string|Unique>}
      */
     public function rules(): array
     {

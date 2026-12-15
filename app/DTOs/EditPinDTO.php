@@ -11,7 +11,11 @@ readonly class EditPinDTO
         private bool $hasTitle,
     ) {}
 
-    /** @param array{title?: string|null, date?: string, tags?: array<int, int|string>} $data */
+    /**
+     * Default an omitted date to today and an omitted tag list to an empty list.
+     *
+     * @param  array{title?: string|null, date?: string, tags?: array<int, int|string>}  $data
+     */
     public static function fromArray(array $data): self
     {
         return new self(
@@ -22,7 +26,11 @@ readonly class EditPinDTO
         );
     }
 
-    /** @return array{title?: string|null, date?: string} */
+    /**
+     * Leave an omitted title untouched and preserve an explicit null to clear it.
+     *
+     * @return array{title?: string|null, date?: string}
+     */
     public function toArray(): array
     {
         $attributes = [];

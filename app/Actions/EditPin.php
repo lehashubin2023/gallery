@@ -8,6 +8,9 @@ use Illuminate\Support\Facades\DB;
 
 class EditPin
 {
+    /**
+     * Update the pin attributes and replace its tag assignments.
+     */
     public function exec(Pin $pin, EditPinDTO $editPinDto): void
     {
         DB::transaction(function () use ($pin, $editPinDto) {

@@ -5,14 +5,21 @@ namespace App\Http\Resources;
 use App\Models\Pin;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Http\Resources\MissingValue;
 
 /** @mixin Pin */
 class PinResource extends JsonResource
 {
     /**
-     * Transform the resource into an array.
+     * Format the date for the editor and include the loaded image and tag relations.
      *
-     * @return array<string, mixed>
+     * @return array{
+     *     id: int,
+     *     title: string|null,
+     *     date: string,
+     *     images: array<array-key, mixed>|MissingValue,
+     *     tags: array<array-key, mixed>|MissingValue
+     * }
      */
     public function toArray(Request $request): array
     {

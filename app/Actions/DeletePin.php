@@ -9,6 +9,9 @@ use Illuminate\Support\Facades\Storage;
 
 class DeletePin
 {
+    /**
+     * Delete the pin and its image records, then remove the files from the public disk.
+     */
     public function exec(Pin $pin): void
     {
         DB::transaction(function () use ($pin) {
