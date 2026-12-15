@@ -5,9 +5,9 @@ namespace App\Http\Requests\Pin;
 use App\Actions\SeparateImagesByType;
 use App\DTOs\ExistingPinImageDTO;
 use App\DTOs\NewPinImageDTO;
-use App\Models\Pin;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Validator;
 
 class EditRequest extends FormRequest
@@ -56,10 +56,8 @@ class EditRequest extends FormRequest
 
                 $order = $this->validated('image_order');
                 $uploads = array_values($this->validated('images', []));
-                $newKeys = array_filter($order, fn (string $key) => str_starts_with($key, 'new:'));
-                $expectedKeys = array_map(fn (int $index) => "new:$index", array_keys($uploads));
 
-                if (count($newKeys) !== count($expectedKeys) || array_diff($expectedKeys, $newKeys)) {
+                if (! $this->hasValidUploadOrder($order, $uploads)) {
                     $validator->errors()->add('image_order', 'Every uploaded image must appear exactly once in the order.');
 
                     return;
@@ -67,8 +65,7 @@ class EditRequest extends FormRequest
 
                 [$new, $existing] = $separateImagesByType->exec($order, $uploads);
 
-                $pin = $this->route('pin');
-                if ($existing && $pin->images()->whereKey(array_column($existing, 'id'))->count() !== count($existing)) {
+                if (! $this->imagesBelongToPin($existing)) {
                     $validator->errors()->add('image_order', 'Every existing image must belong to this pin.');
 
                     return;
@@ -78,5 +75,30 @@ class EditRequest extends FormRequest
                 $this->existingImages = $existing;
             },
         ];
+    }
+
+    /**
+     * @param  list<string>  $order
+     * @param  list<UploadedFile>  $uploads
+     */
+    private function hasValidUploadOrder(array $order, array $uploads): bool
+    {
+        $newKeys = array_filter($order, fn (string $key) => str_starts_with($key, 'new:'));
+        $expectedKeys = array_map(fn (int $index) => "new:$index", array_keys($uploads));
+
+        return count($newKeys) === count($expectedKeys)
+            && array_diff($expectedKeys, $newKeys) === [];
+    }
+
+    /** @param list<ExistingPinImageDTO> $existing */
+    private function imagesBelongToPin(array $existing): bool
+    {
+        if ($existing === []) {
+            return true;
+        }
+
+        $pin = $this->route('pin');
+
+        return $pin->images()->whereKey(array_column($existing, 'id'))->count() === count($existing);
     }
 }
