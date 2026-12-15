@@ -9,7 +9,11 @@ const props = defineProps<{
     limits: UploadLimits;
     makeImages: (files: File[]) => DraftImage[];
 }>();
-const emit = defineEmits<{ close: []; apply: [images: DraftImage[]] }>();
+const emit = defineEmits<{
+    close: [];
+    apply: [images: DraftImage[]];
+    deletePin: [];
+}>();
 const items = ref([...props.images]);
 const adding = ref(false);
 const reordering = ref(false);
@@ -25,6 +29,15 @@ const valid = computed(
     () =>
         items.value.length > 0 && items.value.length <= props.limits.max_images,
 );
+function removePhoto(index: number) {
+    if (items.value.length === 1) {
+        emit('deletePin');
+
+        return;
+    }
+
+    items.value.splice(index, 1);
+}
 function move(key: string, index: number) {
     const from = items.value.findIndex((image) => image.key === key);
 
@@ -199,34 +212,38 @@ defineExpose({ goBack });
                         <button
                             type="button"
                             class="ui-pill ui-pill--overlay"
-                            @click="
-                                items = items.filter(
-                                    (item) => item.key !== image.key,
-                                )
-                            "
+                            @click="removePhoto(index)"
                         >
                             delete
                         </button>
                     </div>
-                    <span
-                        v-else
-                        class="ui-pill ui-icon ui-pill--static photo-move-indicator"
-                        aria-hidden="true"
-                    >
-                        <GalleryIcon name="move" />
-                    </span>
+                    <template v-else>
+                        <span
+                            class="ui-pill ui-icon ui-pill--static photo-move-indicator"
+                            aria-hidden="true"
+                        >
+                            <GalleryIcon name="move" />
+                        </span>
+                        <button
+                            type="button"
+                            class="ui-pill ui-icon ui-pill--overlay photo-remove"
+                            :aria-label="`Delete photo ${index + 1}`"
+                            @pointerdown.stop
+                            @dragstart.stop.prevent
+                            @click="removePhoto(index)"
+                        >
+                            <GalleryIcon name="close" />
+                        </button>
+                    </template>
                 </div>
             </TransitionGroup>
             <p
                 v-if="items.length > limits.max_images"
-                class="photo-limit-message"
+                class="form-error photo-limit-message"
                 role="alert"
             >
                 You can’t group more than {{ limits.max_images }} photos. Remove
                 {{ items.length - limits.max_images }} to continue.
-            </p>
-            <p v-if="!items.length" class="photo-limit-message">
-                Add a photo to keep this pin.
             </p>
             <div class="panel-footer" :class="{ 'is-reordering': reordering }">
                 <div v-if="!reordering" class="panel-footer-start">
@@ -239,7 +256,6 @@ defineExpose({ goBack });
                         reorder
                     </button>
                     <button
-                        v-if="!reordering"
                         type="button"
                         class="ui-pill"
                         :disabled="items.length >= limits.max_images"

@@ -73,7 +73,13 @@ const titleInput = ref<HTMLTextAreaElement>();
 const dateInput = ref<HTMLInputElement>();
 const dateText = ref(displayDate(date.value));
 const dateError = ref('');
-const confirmation = ref<'save' | 'leave' | 'delete' | null>(null);
+const confirmationTitles = {
+    save: 'Want to save your changes?',
+    leave: 'Go back? Your changes won’t be saved.',
+    delete: 'Sure you want to delete this?',
+    deleteLast: 'If you delete this image, you’ll also delete the pin.',
+};
+const confirmation = ref<keyof typeof confirmationTitles | null>(null);
 const creatingTag = ref(false);
 const { tagList, tagsExpanded, hiddenTagIds } = useTagLayout(
     tagIds,
@@ -102,13 +108,19 @@ const selectedTags = computed(() =>
 const unusedTags = computed(() =>
     availableTags.value.filter((tag) => !tagIds.value.includes(tag.id)),
 );
-const confirmationTitle = computed(() =>
-    confirmation.value === 'delete'
-        ? 'Sure you want to delete this?'
-        : confirmation.value === 'leave'
-          ? 'Go back? Your changes won’t be saved.'
-          : 'Want to save your changes?',
+const deleting = computed(
+    () =>
+        confirmation.value === 'delete' || confirmation.value === 'deleteLast',
 );
+
+function requestDelete(action: 'delete' | 'deleteLast') {
+    error.value = '';
+    confirmation.value = action;
+}
+function dismissConfirmation() {
+    error.value = '';
+    confirmation.value = null;
+}
 async function editField(field: 'title' | 'date') {
     if (field === 'title') {
         editingTitle.value = true;
@@ -346,6 +358,7 @@ onBeforeUnmount(() => {
             :images="images"
             :limits="limits"
             :make-images="makeImages"
+            @delete-pin="requestDelete('deleteLast')"
             @close="screen = 'editor'"
             @apply="
                 images = $event;
@@ -621,10 +634,7 @@ onBeforeUnmount(() => {
                     type="button"
                     class="ui-pill"
                     :disabled="busy"
-                    @click="
-                        confirmation = 'delete';
-                        error = '';
-                    "
+                    @click="requestDelete('delete')"
                 >
                     delete
                 </button>
@@ -641,16 +651,16 @@ onBeforeUnmount(() => {
         <ConfirmAction
             class="pin-confirm"
             v-if="confirmation"
-            :title="confirmationTitle"
-            :confirm-label="confirmation === 'delete' ? 'delete' : 'save'"
+            :title="confirmationTitles[confirmation]"
+            :confirm-label="deleting ? 'delete' : 'save'"
             :cancel-label="confirmation === 'leave' ? 'go back' : 'cancel'"
             :busy="busy"
             :error="error"
-            @dismiss="confirmation = null"
+            @dismiss="dismissConfirmation"
             @cancel="
-                confirmation === 'leave' ? emit('close') : (confirmation = null)
+                confirmation === 'leave' ? emit('close') : dismissConfirmation()
             "
-            @confirm="confirmation === 'delete' ? remove() : save()"
+            @confirm="deleting ? remove() : save()"
         />
         <ConfirmTagAction
             v-if="pendingRename"
