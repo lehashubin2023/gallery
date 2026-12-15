@@ -40,6 +40,7 @@ test('short groups keep the active dot full size and six-photo groups still tape
         slideshowDots(6, 5).map((dot) => dot.size),
         [8, 11, 15, 15, 15, 15],
     );
+
     for (let count = 1; count <= 20; count++) {
         for (let active = 0; active < count; active++) {
             const dots = slideshowDots(count, active);
