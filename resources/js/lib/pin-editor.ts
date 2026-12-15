@@ -25,24 +25,21 @@ export function parseDisplayDate(value: string): string | null {
         ? iso
         : null;
 }
+export const imageTypes = [
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+    'image/gif',
+    'image/bmp',
+    'image/avif',
+];
+
 export function imageFileError(files: File[], limits: UploadLimits) {
     if (!files.length) {
         return 'Choose at least one photo.';
     }
 
-    if (
-        files.some(
-            (file) =>
-                ![
-                    'image/jpeg',
-                    'image/png',
-                    'image/webp',
-                    'image/gif',
-                    'image/bmp',
-                    'image/avif',
-                ].includes(file.type),
-        )
-    ) {
+    if (files.some((file) => !imageTypes.includes(file.type))) {
         return 'Please choose JPG, PNG, WebP, GIF, BMP or AVIF images.';
     }
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { imageFileError } from '@/lib/pin-editor';
+import { imageFileError, imageTypes } from '@/lib/pin-editor';
 import type { UploadLimits } from '@/types/gallery';
 const props = defineProps<{ limits: UploadLimits }>();
 const emit = defineEmits<{ files: [files: File[]] }>();
@@ -46,7 +46,7 @@ function drop(event: DragEvent) {
                 class="visually-hidden"
                 tabindex="-1"
                 type="file"
-                accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif"
+                :accept="imageTypes.join(',')"
                 multiple
                 aria-label="Choose photos"
                 @change="change"

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import type { Tag, UploadLimits } from '@/types/gallery';
-import ConfirmPinAction from './ConfirmPinAction.vue';
+import ConfirmAction from './ConfirmAction.vue';
 import GalleryIcon from './GalleryIcon.vue';
 import GalleryModal from './GalleryModal.vue';
 import PhotoDropzone from './PhotoDropzone.vue';
@@ -82,7 +82,8 @@ function advance(saved: boolean) {
             <GalleryIcon name="left" />
         </button>
         <PhotoDropzone :limits="limits" @files="choose" />
-        <ConfirmPinAction
+        <ConfirmAction
+            class="pin-confirm"
             v-if="decision"
             :title="
                 decision === 'limit'

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { nextTick, ref, useId, watch } from 'vue';
+import { moveMenuFocus } from '@/lib/menu-focus';
 import type { Tag } from '@/types/gallery';
 
 const props = withDefaults(
@@ -85,38 +86,6 @@ watch(
         }
     },
 );
-function menuKeydown(event: KeyboardEvent) {
-    if (event.key === 'Escape') {
-        event.preventDefault();
-        event.stopPropagation();
-        closeMenu(true);
-    } else if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
-        event.preventDefault();
-        const buttons = [
-            ...(menu.value?.querySelectorAll<HTMLButtonElement>('button') ??
-                []),
-        ];
-        const current = buttons.indexOf(
-            document.activeElement as HTMLButtonElement,
-        );
-        const index =
-            event.key === 'Home'
-                ? 0
-                : event.key === 'End'
-                  ? buttons.length - 1
-                  : current < 0
-                    ? event.key === 'ArrowUp'
-                        ? buttons.length - 1
-                        : 0
-                    : (current +
-                          (event.key === 'ArrowUp' ? -1 : 1) +
-                          buttons.length) %
-                      buttons.length;
-        buttons[index]?.focus();
-    } else if (event.key === 'Tab') {
-        closeMenu(true);
-    }
-}
 function deleteTag() {
     closeMenu();
     emit('delete');
@@ -263,7 +232,9 @@ function finishEditing() {
                     left: `${menuPosition.left}px`,
                     top: `${menuPosition.top}px`,
                 }"
-                @keydown="menuKeydown"
+                @keydown="moveMenuFocus"
+                @keydown.esc.prevent.stop="closeMenu(true)"
+                @keydown.tab="closeMenu(true)"
                 @contextmenu.prevent
                 @focusout="
                     (event) => {

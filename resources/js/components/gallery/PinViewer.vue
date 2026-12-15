@@ -14,7 +14,11 @@ import GalleryModal from './GalleryModal.vue';
 import OriginalViewer from './OriginalViewer.vue';
 import PinEditor from './PinEditor.vue';
 import PinSlideshow from './PinSlideshow.vue';
-const props = defineProps<{ pin: GalleryPin; limits: UploadLimits }>();
+const props = defineProps<{
+    pin: GalleryPin;
+    initial: number;
+    limits: UploadLimits;
+}>();
 const emit = defineEmits<{
     close: [];
     deleted: [id: number];
@@ -24,7 +28,7 @@ const emit = defineEmits<{
 }>();
 const info = ref<PinDetails | null>(null);
 const tags = ref<Tag[]>([]);
-const slide = ref(0);
+const slide = ref(props.initial);
 const loading = ref(true);
 const error = ref('');
 const editing = ref(false);

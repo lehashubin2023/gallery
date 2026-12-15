@@ -1,13 +1,7 @@
 <script setup lang="ts">
-import {
-    computed,
-    nextTick,
-    onBeforeUnmount,
-    onMounted,
-    ref,
-    watch,
-} from 'vue';
-import { galleryRequest } from '@/lib/gallery-api';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import { useTagLayout } from '@/composables/useTagLayout';
+import { galleryRequest, renameTag, tagErrorMessage } from '@/lib/gallery-api';
 import {
     displayDate,
     existingImages,
@@ -21,7 +15,7 @@ import type {
     Tag,
     UploadLimits,
 } from '@/types/gallery';
-import ConfirmPinAction from './ConfirmPinAction.vue';
+import ConfirmAction from './ConfirmAction.vue';
 import ConfirmTagAction from './ConfirmTagAction.vue';
 import GalleryIcon from './GalleryIcon.vue';
 import GalleryTag from './GalleryTag.vue';
@@ -81,106 +75,10 @@ const dateText = ref(displayDate(date.value));
 const dateError = ref('');
 const confirmation = ref<'save' | 'leave' | 'delete' | null>(null);
 const creatingTag = ref(false);
-const tagList = ref<HTMLElement>();
-const tagsExpanded = ref(false);
-const hiddenTagIds = ref<number[]>([]);
-let tagObserver: ResizeObserver | undefined;
-let tagWidth = 0;
-let measuringTags = false;
-async function measureTags() {
-    if (measuringTags || !tagList.value) {
-        return;
-    }
-
-    measuringTags = true;
-    hiddenTagIds.value = [];
-    await nextTick();
-    const list = tagList.value;
-
-    if (list && !tagsExpanded.value) {
-        const nodes = [
-            ...list.querySelectorAll<HTMLElement>('[data-editor-tag]'),
-        ];
-        const style = getComputedStyle(list);
-        const width =
-            list.clientWidth -
-            parseFloat(style.paddingLeft) -
-            parseFloat(style.paddingRight);
-        let row = 1;
-        let used = 0;
-        const widths = nodes.map((node) => node.offsetWidth);
-
-        for (const size of widths) {
-            if (used && used + 8 + size > width) {
-                row++;
-                used = 0;
-            }
-
-            used += (used ? 8 : 0) + size;
-        }
-
-        if (row > 3) {
-            row = 1;
-            used = 0;
-            const firstHidden = widths.findIndex((size) => {
-                if (used && used + 8 + size > width) {
-                    row++;
-                    used = 0;
-                }
-
-                if (
-                    row > 3 ||
-                    (row === 3 && used + (used ? 8 : 0) + size + 144 > width)
-                ) {
-                    return true;
-                }
-
-                used += (used ? 8 : 0) + size;
-
-                return false;
-            });
-            hiddenTagIds.value = nodes
-                .slice(firstHidden)
-                .map((node) => Number(node.dataset.editorTag));
-        }
-    }
-
-    measuringTags = false;
-}
-watch(
-    [tagList, tagsExpanded, screen, tagIds, availableTags],
-    () => {
-        void measureTags();
-    },
-    { deep: true, flush: 'post' },
+const { tagList, tagsExpanded, hiddenTagIds } = useTagLayout(
+    tagIds,
+    availableTags,
 );
-onMounted(() => {
-    void document.fonts.ready.then(measureTags);
-    tagObserver = new ResizeObserver(([entry]) => {
-        if (entry.contentRect.width !== tagWidth) {
-            tagWidth = entry.contentRect.width;
-            void measureTags();
-        }
-    });
-
-    if (tagList.value) {
-        tagObserver.observe(tagList.value);
-    }
-});
-watch(
-    tagList,
-    (element, previous) => {
-        if (previous) {
-            tagObserver?.unobserve(previous);
-        }
-
-        if (element) {
-            tagObserver?.observe(element);
-        }
-    },
-    { flush: 'post' },
-);
-onBeforeUnmount(() => tagObserver?.disconnect());
 const tagTitle = ref('no name');
 const newTagInput = ref<HTMLInputElement>();
 const pendingRename = ref<{ tag: Tag; title: string } | null>(null);
@@ -347,6 +245,10 @@ async function remove() {
         busy.value = false;
     }
 }
+function removeTag(id: number) {
+    tagIds.value = tagIds.value.filter((selected) => selected !== id);
+}
+
 async function startCreatingTag() {
     tagsExpanded.value = true;
     creatingTag.value = true;
@@ -382,7 +284,7 @@ function saveNewTag(): Promise<boolean> {
 
             return true;
         } catch (reason) {
-            tagError.value = tagFailure(reason);
+            tagError.value = tagErrorMessage(reason);
 
             return false;
         } finally {
@@ -393,18 +295,11 @@ function saveNewTag(): Promise<boolean> {
 
     return pendingTagCreation;
 }
-function tagFailure(reason: unknown) {
-    return reason instanceof Error
-        ? reason.message === 'validation.unique'
-            ? 'A tag with this name already exists.'
-            : reason.message
-        : 'Unable to save tag.';
-}
 function requestRename(tag: Tag, title: string) {
     tagError.value = '';
     pendingRename.value = { tag, title };
 }
-async function renameTag() {
+async function confirmRename() {
     if (!pendingRename.value || tagBusy.value) {
         return;
     }
@@ -414,17 +309,14 @@ async function renameTag() {
 
     try {
         const { tag, title } = pendingRename.value;
-        const saved = await galleryRequest<Tag>(`/tags/${tag.id}`, {
-            method: 'PUT',
-            body: JSON.stringify({ title }),
-        });
+        const saved = await renameTag(tag.id, title);
         availableTags.value = availableTags.value.map((item) =>
             item.id === saved.id ? saved : item,
         );
         emit('tagUpdated', saved);
         pendingRename.value = null;
     } catch (reason) {
-        tagError.value = tagFailure(reason);
+        tagError.value = tagErrorMessage(reason);
     } finally {
         tagBusy.value = false;
     }
@@ -641,16 +533,8 @@ onBeforeUnmount(() => {
                                     :disabled="busy || tagBusy"
                                     :toggle-label="`Remove ${tag.title} from pin`"
                                     :remove-label="`Remove ${tag.title} from pin`"
-                                    @toggle="
-                                        tagIds = tagIds.filter(
-                                            (id) => id !== tag.id,
-                                        )
-                                    "
-                                    @delete="
-                                        tagIds = tagIds.filter(
-                                            (id) => id !== tag.id,
-                                        )
-                                    "
+                                    @toggle="removeTag(tag.id)"
+                                    @delete="removeTag(tag.id)"
                                     @rename="requestRename(tag, $event)"
                                 />
                                 <input
@@ -754,7 +638,8 @@ onBeforeUnmount(() => {
                 </button>
             </div>
         </template>
-        <ConfirmPinAction
+        <ConfirmAction
+            class="pin-confirm"
             v-if="confirmation"
             :title="confirmationTitle"
             :confirm-label="confirmation === 'delete' ? 'delete' : 'save'"
@@ -777,7 +662,7 @@ onBeforeUnmount(() => {
                 pendingRename = null;
                 tagError = '';
             "
-            @confirm="renameTag"
+            @confirm="confirmRename"
         />
     </GalleryModal>
 </template>

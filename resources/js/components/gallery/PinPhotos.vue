@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import type { DraftImage, UploadLimits } from '@/types/gallery';
-import ConfirmPinAction from './ConfirmPinAction.vue';
+import ConfirmAction from './ConfirmAction.vue';
 import GalleryIcon from './GalleryIcon.vue';
 import PhotoDropzone from './PhotoDropzone.vue';
 const props = defineProps<{
@@ -266,7 +266,8 @@ defineExpose({ goBack });
                 }}
             </p>
         </template>
-        <ConfirmPinAction
+        <ConfirmAction
+            class="pin-confirm"
             v-if="confirm"
             :title="
                 confirm === 'leave'
@@ -281,6 +282,6 @@ defineExpose({ goBack });
             <p v-if="!valid" class="form-error">
                 Keep between 1 and {{ limits.max_images }} photos before saving.
             </p>
-        </ConfirmPinAction>
+        </ConfirmAction>
     </div>
 </template>

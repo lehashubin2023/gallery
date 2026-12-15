@@ -8,19 +8,21 @@ withDefaults(
         cancelLabel?: string;
         busy?: boolean;
         error?: string;
+        closeLabel?: string;
     }>(),
     {
         confirmLabel: 'save',
         cancelLabel: 'cancel',
         busy: false,
         error: '',
+        closeLabel: 'Close confirmation',
     },
 );
 const emit = defineEmits<{ confirm: []; cancel: []; dismiss: [] }>();
 </script>
 <template>
     <GalleryModal
-        class="confirm-dialog pin-confirm"
+        class="confirm-dialog"
         :label="title"
         :busy="busy"
         @close="emit('dismiss')"
@@ -28,7 +30,7 @@ const emit = defineEmits<{ confirm: []; cancel: []; dismiss: [] }>();
         <button
             type="button"
             class="ui-pill ui-icon dialog-close"
-            aria-label="Close confirmation"
+            :aria-label="closeLabel"
             :disabled="busy"
             @click="emit('dismiss')"
         >

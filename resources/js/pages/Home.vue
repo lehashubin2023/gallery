@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
 import {
     computed,
     nextTick,
@@ -16,7 +15,8 @@ import ImageGrid from '@/components/gallery/ImageGrid.vue';
 import PinViewer from '@/components/gallery/PinViewer.vue';
 import UploadPins from '@/components/gallery/UploadPins.vue';
 import { useGallery } from '@/composables/useGallery';
-import { galleryRequest } from '@/lib/gallery-api';
+import { galleryRequest, renameTag, tagErrorMessage } from '@/lib/gallery-api';
+import { moveMenuFocus } from '@/lib/menu-focus';
 import type {
     GalleryPin,
     GalleryProps,
@@ -47,7 +47,7 @@ const sortOpen = ref(false);
 const sortControl = ref<HTMLElement | null>(null);
 const sortTrigger = ref<HTMLButtonElement | null>(null);
 const searchInput = ref<HTMLInputElement | null>(null);
-const activePin = ref<GalleryPin | null>(null);
+const activePin = ref<{ pin: GalleryPin; slide: number } | null>(null);
 const uploading = ref(false);
 const tagList = ref<HTMLElement>();
 let tagAnimation: Animation | undefined;
@@ -143,29 +143,6 @@ function chooseSort(direction: SortDirection) {
     sort.value = direction;
     closeSort();
 }
-function moveSortFocus(event: KeyboardEvent) {
-    if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
-        event.preventDefault();
-        const options = [
-            ...(sortControl.value?.querySelectorAll<HTMLButtonElement>(
-                '[role="menuitemradio"]',
-            ) ?? []),
-        ];
-        const current = options.indexOf(
-            document.activeElement as HTMLButtonElement,
-        );
-        const index =
-            event.key === 'Home'
-                ? 0
-                : event.key === 'End'
-                  ? options.length - 1
-                  : (current +
-                        (event.key === 'ArrowUp' ? -1 : 1) +
-                        options.length) %
-                    options.length;
-        options[index]?.focus();
-    }
-}
 function outsideSort(event: PointerEvent) {
     if (!sortControl.value?.contains(event.target as Node)) {
         sortOpen.value = false;
@@ -205,11 +182,7 @@ async function confirmTagAction() {
         const { tag } = operation;
 
         if (operation.action === 'rename') {
-            const saved = await galleryRequest<Tag>(`/tags/${tag.id}`, {
-                method: 'PUT',
-                body: JSON.stringify({ title: operation.title }),
-            });
-            tag.title = saved.title;
+            updateTag(await renameTag(tag.id, operation.title));
         } else {
             await galleryRequest(`/tags/${tag.id}`, { method: 'DELETE' });
             tags.value = tags.value.filter((item) => item.id !== tag.id);
@@ -223,12 +196,7 @@ async function confirmTagAction() {
 
         closeTagAction();
     } catch (reason) {
-        tagError.value =
-            reason instanceof Error
-                ? reason.message === 'validation.unique'
-                    ? 'A tag with this name already exists.'
-                    : reason.message
-                : 'Unable to update tag.';
+        tagError.value = tagErrorMessage(reason);
     } finally {
         tagSaving.value = false;
     }
@@ -389,7 +357,7 @@ onBeforeUnmount(() => {
                         class="sort-menu"
                         role="menu"
                         aria-label="Image order"
-                        @keydown="moveSortFocus"
+                        @keydown="moveMenuFocus"
                     >
                         <button
                             type="button"
@@ -537,8 +505,9 @@ onBeforeUnmount(() => {
         />
         <PinViewer
             v-if="activePin"
-            :key="activePin.id"
-            :pin="activePin"
+            :key="activePin.pin.id"
+            :pin="activePin.pin"
+            :initial="activePin.slide"
             :limits="$page.props.upload_limits"
             @tag-created="addTag"
             @tag-updated="updateTag"

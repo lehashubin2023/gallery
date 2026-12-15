@@ -41,9 +41,8 @@ function loaded(event: Event) {
     updateImageSize(image);
 }
 function updateImageSize(image: HTMLImageElement) {
-    ratio.value = image.naturalWidth / (image.naturalHeight || 1);
-
     if (image.getAttribute('src') === current.value?.url) {
+        ratio.value = image.naturalWidth / (image.naturalHeight || 1);
         emit('loaded', ratio.value);
     }
 }
@@ -75,6 +74,7 @@ watch(
     (length) => {
         slide.value = Math.max(0, Math.min(slide.value, length - 1));
     },
+    { immediate: true },
 );
 watch(
     () => current.value?.url,

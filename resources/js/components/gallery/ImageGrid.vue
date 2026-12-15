@@ -5,7 +5,9 @@ import type { GalleryPin } from '@/types/gallery';
 import PinSlideshow from './PinSlideshow.vue';
 
 const props = defineProps<{ pins: GalleryPin[] }>();
-const emit = defineEmits<{ open: [pin: GalleryPin] }>();
+const emit = defineEmits<{
+    open: [selection: { pin: GalleryPin; slide: number }];
+}>();
 const grid = ref<HTMLElement | null>(null);
 const width = ref(0);
 const columns = ref(4);
@@ -76,7 +78,7 @@ onBeforeUnmount(() => observer?.disconnect());
                 :arrows="false"
                 :loading="index < 12 ? 'eager' : 'lazy'"
                 @loaded="loaded(pin, $event)"
-                @open="emit('open', pin)"
+                @open="emit('open', { pin, slide: $event })"
             />
         </div>
     </div>

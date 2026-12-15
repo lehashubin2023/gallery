@@ -1,3 +1,5 @@
+import type { Tag } from '@/types/gallery';
+
 export async function galleryRequest<T = void>(
     url: string,
     options: RequestInit = {},
@@ -32,4 +34,21 @@ export async function galleryRequest<T = void>(
     const body = await response.text();
 
     return body ? JSON.parse(body) : (undefined as T);
+}
+
+export function renameTag(id: number, title: string) {
+    return galleryRequest<Tag>(`/tags/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify({ title }),
+    });
+}
+
+export function tagErrorMessage(reason: unknown) {
+    if (!(reason instanceof Error)) {
+        return 'Unable to save tag.';
+    }
+
+    return reason.message === 'validation.unique'
+        ? 'A tag with this name already exists.'
+        : reason.message;
 }
