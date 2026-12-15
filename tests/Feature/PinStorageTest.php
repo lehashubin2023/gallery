@@ -2,18 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Actions\CreatePin;
 use App\Actions\DeletePin;
-use App\Actions\StoreImage;
-use App\Actions\StoreImages;
 use App\DTOs\CreatePinDTO;
-use App\Jobs\DeleteImageFiles;
 use App\Models\Image;
 use App\Models\Pin;
 use App\Models\Tag;
 use Illuminate\Database\DeadlockException;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
@@ -40,7 +37,6 @@ class PinStorageTest extends TestCase
 
     public function test_each_upload_creates_one_pin_with_metadata_and_ordered_images(): void
     {
-        Bus::fake();
         $tag = Tag::factory()->create();
         $this->postJson(route('pins.create'), [
             'images' => [UploadedFile::fake()->image('one.jpg'), UploadedFile::fake()->image('two.jpg')],
@@ -69,14 +65,13 @@ class PinStorageTest extends TestCase
         foreach (Image::all() as $image) {
             Storage::disk('public')->assertExists($image->name);
         }
-        Bus::assertNothingDispatched();
     }
 
     public function test_upload_stores_only_the_original_and_makes_it_immediately_visible(): void
     {
         $file = UploadedFile::fake()->image('photo.jpg', 160, 120);
         $contents = $file->get();
-        $this->postJson(route('upload'), ['images' => [$file]])->assertCreated();
+        $this->postJson(route('pins.create'), ['images' => [$file]])->assertCreated();
 
         $image = Image::firstOrFail();
         $disk = Storage::disk('public');
@@ -84,7 +79,7 @@ class PinStorageTest extends TestCase
         $this->assertSame($contents, $disk->get($image->name));
         $photo = ['id' => $image->id, 'position' => 1, 'url' => $disk->url($image->name)];
 
-        $this->getJson(route('images.get-next'))->assertOk()
+        $this->getJson(route('home.images'))->assertOk()
             ->assertExactJson(['pins' => [['id' => $image->pin_id, 'images' => [$photo]]], 'last' => $image->pin_id]);
         $this->getJson(route('pins.get', $image->pin_id))->assertOk()
             ->assertJsonPath('pin.images', [$photo]);
@@ -95,15 +90,17 @@ class PinStorageTest extends TestCase
         $otherPin = Pin::create(['date' => '2026-12-06']);
         $otherImage = $this->image($otherPin, 1);
         $tag = Tag::factory()->create();
-        $storeImage = app(StoreImage::class);
-        $mock = $this->mock(StoreImage::class);
-        $mock->shouldReceive('exec')->once()->ordered()->andReturnUsing(fn ($file, $pin, $position) => $storeImage->exec($file, $pin, $position));
-        $mock->shouldReceive('exec')->once()->ordered()->andThrow(new RuntimeException('Upload failed'));
+        Image::creating(function (Image $image) {
+            if ($image->position === 2) {
+                throw new RuntimeException('Upload failed');
+            }
+        });
+
         try {
-            app(StoreImages::class)->exec(
-                [UploadedFile::fake()->image('one.jpg'), UploadedFile::fake()->image('two.jpg')],
-                CreatePinDTO::fromArray(['tags' => [$tag->id]]),
-            );
+            app(CreatePin::class)->exec(CreatePinDTO::fromArray([
+                'images' => [UploadedFile::fake()->image('one.jpg'), UploadedFile::fake()->image('two.jpg')],
+                'tags' => [$tag->id],
+            ]));
             $this->fail('The failed upload must throw.');
         } catch (RuntimeException $exception) {
             $this->assertSame('Upload failed', $exception->getMessage());
@@ -117,31 +114,10 @@ class PinStorageTest extends TestCase
         $this->assertSame([$otherImage->name], Storage::disk('public')->allFiles());
     }
 
-    public function test_image_creation_failure_also_removes_the_current_original(): void
-    {
-        Image::creating(function (Image $image) {
-            if ($image->position === 2) {
-                throw new RuntimeException('Image creation failed');
-            }
-        });
-        try {
-            app(StoreImages::class)->exec(
-                [UploadedFile::fake()->image('one.jpg'), UploadedFile::fake()->image('two.jpg')],
-                CreatePinDTO::fromArray([]),
-            );
-            $this->fail('The failed image creation must throw.');
-        } catch (RuntimeException $exception) {
-            $this->assertSame('Image creation failed', $exception->getMessage());
-        }
-        $this->assertDatabaseCount('pins', 0);
-        $this->assertDatabaseCount('images', 0);
-        $this->assertSame([], Storage::disk('public')->allFiles());
-    }
-
     public function test_uploaded_files_are_removed_only_after_the_outer_transaction_rolls_back(): void
     {
         DB::beginTransaction();
-        app(StoreImages::class)->exec([UploadedFile::fake()->image('one.jpg')], CreatePinDTO::fromArray([]));
+        app(CreatePin::class)->exec(CreatePinDTO::fromArray(['images' => [UploadedFile::fake()->image('one.jpg')]]));
         $image = Image::firstOrFail();
         Storage::disk('public')->assertExists($image->name);
 
@@ -157,7 +133,7 @@ class PinStorageTest extends TestCase
         $attempts = 0;
         $file = UploadedFile::fake()->image('one.jpg');
         DB::transaction(function () use ($file, &$attempts) {
-            app(StoreImages::class)->exec([$file], CreatePinDTO::fromArray([]));
+            app(CreatePin::class)->exec(CreatePinDTO::fromArray(['images' => [$file]]));
             if (++$attempts === 1) {
                 throw new DeadlockException('Deadlock found when trying to get lock');
             }
@@ -177,22 +153,24 @@ class PinStorageTest extends TestCase
         $cover = $this->image($pin, 1);
         $second = $this->image($pin, 2);
         $third = $this->image($pin, 3);
-        $this->deleteJson(route('images.delete', $cover))->assertCreated();
+        $this->putJson(route('pins.edit', $pin), [
+            'image_order' => [(string) $second->id, (string) $third->id],
+        ])->assertNoContent();
         $this->assertSame([$second->id, $third->id], $pin->images->pluck('id')->all());
         $this->assertSame([1, 2], $pin->images->pluck('position')->all());
         $this->assertSame($second->id, $pin->mainImage->id);
         Storage::disk('public')->assertMissing($cover->name);
         Storage::disk('public')->assertExists([$second->name, $third->name]);
-        $this->getJson(route('images.get-next'))->assertJsonPath('pins.0.id', $pin->id);
+        $this->getJson(route('home.images'))->assertJsonPath('pins.0.id', $pin->id);
     }
 
-    public function test_deleting_last_image_also_removes_pin_and_tag_links_but_keeps_tag(): void
+    public function test_deleting_single_image_pin_removes_tag_links_but_keeps_tag(): void
     {
         $pin = Pin::create(['date' => '2026-12-06']);
         $tag = Tag::factory()->create();
         $pin->tags()->attach($tag);
         $image = $this->image($pin, 1);
-        $this->deleteJson(route('images.delete', $image))->assertCreated();
+        $this->deleteJson(route('pins.delete', $pin))->assertNoContent();
         $this->assertModelMissing($pin);
         $this->assertModelMissing($image);
         $this->assertModelExists($tag);
@@ -207,7 +185,7 @@ class PinStorageTest extends TestCase
         $second = $this->image($pin, 2);
         $other = Pin::create(['date' => '2026-12-06']);
         $otherImage = $this->image($other, 1);
-        $this->deleteJson(route('pins.delete', $pin))->assertCreated();
+        $this->deleteJson(route('pins.delete', $pin))->assertNoContent();
         $this->assertModelMissing($pin);
         Storage::disk('public')->assertMissing($first->name);
         Storage::disk('public')->assertMissing($second->name);
@@ -231,7 +209,7 @@ class PinStorageTest extends TestCase
         Storage::disk('public')->assertExists($image->name);
     }
 
-    public function test_cleanup_waits_for_commit_and_can_be_retried_without_model_records(): void
+    public function test_pin_file_cleanup_waits_for_commit(): void
     {
         $pin = Pin::create(['date' => '2026-12-06']);
         $image = $this->image($pin, 1);
@@ -240,7 +218,19 @@ class PinStorageTest extends TestCase
         Storage::disk('public')->assertExists($image->name);
         DB::commit();
         Storage::disk('public')->assertMissing($image->name);
-        (new DeleteImageFiles([$image->name]))->handle();
-        Storage::disk('public')->assertMissing($image->name);
+    }
+
+    public function test_invalid_uploads_leave_no_pins_or_files(): void
+    {
+        config(['gallery.max_image_size_kb' => 10]);
+
+        $this->postJson(route('pins.create'), [])->assertUnprocessable()->assertJsonValidationErrors('images');
+        $this->postJson(route('pins.create'), [
+            'images' => [UploadedFile::fake()->create('notes.txt'), UploadedFile::fake()->image('large.jpg')->size(11)],
+        ])->assertUnprocessable()->assertJsonValidationErrors(['images.0', 'images.1']);
+
+        $this->assertDatabaseCount('pins', 0);
+        $this->assertDatabaseCount('images', 0);
+        $this->assertSame([], Storage::disk('public')->allFiles());
     }
 }

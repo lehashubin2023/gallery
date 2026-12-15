@@ -64,7 +64,7 @@ class TagTest extends TestCase
         $secondPinId = DB::table('pins')->insertGetId(['date' => '2026-12-07']);
         DB::table('pin_tags')->insert(['pin_id' => $secondPinId, 'tag_id' => $tag->id]);
 
-        $this->deleteJson(route('tags.delete', $tag))->assertCreated();
+        $this->deleteJson(route('tags.delete', $tag))->assertNoContent();
 
         $this->assertDatabaseMissing('tags', ['id' => $tag->id]);
         $this->assertDatabaseMissing('pin_tags', ['tag_id' => $tag->id]);
@@ -73,5 +73,18 @@ class TagTest extends TestCase
         $this->assertDatabaseHas('pins', ['id' => $secondPinId]);
         $this->assertDatabaseHas('tags', ['id' => $otherTag->id]);
         $this->assertDatabaseHas('pin_tags', ['pin_id' => $pinId, 'tag_id' => $otherTag->id]);
+    }
+
+    public function test_tag_titles_must_be_non_empty_and_unique_except_on_the_same_tag(): void
+    {
+        $tag = Tag::factory()->create(['title' => 'Nature']);
+
+        foreach (['   ', 'Nature'] as $title) {
+            $this->postJson(route('tags.create'), ['title' => $title])
+                ->assertUnprocessable()->assertJsonValidationErrors('title');
+        }
+
+        $this->putJson(route('tags.edit', $tag), ['title' => 'Nature'])->assertOk();
+        $this->assertDatabaseCount('tags', 1);
     }
 }

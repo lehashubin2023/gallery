@@ -28,12 +28,12 @@ class PinSearchTest extends TestCase
     {
         $pin = Pin::create(['title' => 'Sunset', 'date' => '2026-12-06']);
         $pin->images()->create(['name' => 'sunset.jpg', 'position' => 1]);
-        $this->getJson(route('images.get-next', ['search_query' => 'Sunset']))
+        $this->getJson(route('home.images', ['search_query' => 'Sunset']))
             ->assertOk()->assertJsonPath('pins.0.id', $pin->id);
-        $this->putJson(route('pins.edit', $pin), ['title' => 'Forest'])->assertCreated();
-        $this->getJson(route('images.get-next', ['search_query' => 'Forest']))
+        $this->putJson(route('pins.edit', $pin), ['title' => 'Forest'])->assertNoContent();
+        $this->getJson(route('home.images', ['search_query' => 'Forest']))
             ->assertOk()->assertJsonPath('pins.0.id', $pin->id);
-        $this->getJson(route('images.get-next', ['search_query' => 'Sunset']))
+        $this->getJson(route('home.images', ['search_query' => 'Sunset']))
             ->assertOk()->assertJsonCount(0, 'pins');
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Tag;
 
+use App\Models\Tag;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Unique;
@@ -23,6 +24,8 @@ class EditRequest extends FormRequest
      */
     public function rules(): array
     {
+        assert($this->route('tag') instanceof Tag);
+
         return [
             'title' => [
                 'required',

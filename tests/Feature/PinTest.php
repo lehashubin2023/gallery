@@ -51,7 +51,7 @@ class PinTest extends TestCase
             ->missing('images')
             ->missing('selected_tags'));
 
-        $this->getJson(route('images.get-next', [...$filters, 'last' => $first->id]))
+        $this->getJson(route('home.images', [...$filters, 'last' => $first->id]))
             ->assertOk()->assertJsonCount(1, 'pins')
             ->assertJsonPath('pins.0.id', $second->id)
             ->assertJsonPath('last', $second->id)
@@ -65,11 +65,11 @@ class PinTest extends TestCase
             $ids[] = $this->pin()->id;
         }
         foreach (['asc' => $ids, 'desc' => array_reverse($ids)] as $direction => $expected) {
-            $first = $this->getJson(route('images.get-next', ['sort_by' => $direction]))->assertOk();
+            $first = $this->getJson(route('home.images', ['sort_by' => $direction]))->assertOk();
             $this->assertSame(array_slice($expected, 0, 12), array_column($first->json('pins'), 'id'));
-            $next = $this->getJson(route('images.get-next', ['sort_by' => $direction, 'last' => $first->json('last')]))->assertOk();
+            $next = $this->getJson(route('home.images', ['sort_by' => $direction, 'last' => $first->json('last')]))->assertOk();
             $this->assertSame(array_slice($expected, 12), array_column($next->json('pins'), 'id'));
-            $this->getJson(route('images.get-next', ['sort_by' => $direction, 'last' => $next->json('last')]))
+            $this->getJson(route('home.images', ['sort_by' => $direction, 'last' => $next->json('last')]))
                 ->assertExactJson(['pins' => [], 'last' => null]);
         }
     }
@@ -89,7 +89,7 @@ class PinTest extends TestCase
                 ->where('pins.0.images.1.url', $second->url)
                 ->where('pins.0.images.2.id', $third->id)
                 ->where('pins.0.images.2.url', $third->url));
-            $this->getJson(route('images.get-next', ['sort_by' => 'asc']))->assertOk()
+            $this->getJson(route('home.images', ['sort_by' => 'asc']))->assertOk()
                 ->assertJsonCount(3, 'pins.0.images')
                 ->assertJsonPath('pins.0.images.1.id', $second->id)
                 ->assertJsonPath('pins.0.images.2.url', $third->url);
@@ -151,5 +151,15 @@ class PinTest extends TestCase
         $this->assertSame([$tag->id], $pin->tags()->pluck('tags.id')->all());
         $this->putJson(route('pins.edit', $pin), ['tags' => [$tag->id, $tag->id]])
             ->assertUnprocessable()->assertJsonValidationErrors('tags.0');
+    }
+
+    public function test_invalid_filters_and_cursor_are_rejected(): void
+    {
+        $this->getJson(route('home.images', [
+            'sort_by' => 'random',
+            'tags' => ['invalid'],
+            'last' => 'invalid',
+            'search_query' => str_repeat('a', 256),
+        ]))->assertUnprocessable()->assertJsonValidationErrors(['sort_by', 'tags.0', 'last', 'search_query']);
     }
 }

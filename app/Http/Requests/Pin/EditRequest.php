@@ -5,6 +5,7 @@ namespace App\Http\Requests\Pin;
 use App\Actions\SeparateImagesByType;
 use App\DTOs\ExistingPinImageDTO;
 use App\DTOs\NewPinImageDTO;
+use App\Models\Pin;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Validator;
@@ -107,6 +108,7 @@ class EditRequest extends FormRequest
         }
 
         $pin = $this->route('pin');
+        assert($pin instanceof Pin);
 
         return $pin->images()->whereKey(array_column($existing, 'id'))->count() === count($existing);
     }

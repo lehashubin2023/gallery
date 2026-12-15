@@ -23,7 +23,7 @@ class DeletePin
                 ->delete();
             $pin->delete();
 
-            Storage::disk('public')->delete($names);
+            DB::afterCommit(fn () => Storage::disk('public')->delete($names));
         });
     }
 }
