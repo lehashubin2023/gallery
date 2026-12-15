@@ -30,7 +30,7 @@ class EditRequest extends FormRequest
             'title' => [
                 'required',
                 'string',
-                Rule::unique('tags')->ignoreModel($this->route('tag')), 
+                Rule::unique('tags')->ignoreModel($this->route('tag')),
             ],
         ];
     }

@@ -27,7 +27,7 @@ class CreateRequest extends FormRequest
             'title' => [
                 'required',
                 'string',
-                Rule::unique('tags'), 
+                Rule::unique('tags'),
             ],
         ];
     }

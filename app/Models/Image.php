@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Models\Pin;
 use Illuminate\Database\Eloquent\Attributes\Appends;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\WithoutTimestamps;

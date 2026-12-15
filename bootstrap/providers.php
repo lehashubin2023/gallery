@@ -1,9 +1,11 @@
 <?php
 
 use App\Providers\AppServiceProvider;
+use Laravel\Scout\ScoutServiceProvider;
+use TeamTNT\Scout\TNTSearchScoutServiceProvider;
 
 return [
     AppServiceProvider::class,
-    Laravel\Scout\ScoutServiceProvider::class,
-    TeamTNT\Scout\TNTSearchScoutServiceProvider::class,
+    ScoutServiceProvider::class,
+    TNTSearchScoutServiceProvider::class,
 ];

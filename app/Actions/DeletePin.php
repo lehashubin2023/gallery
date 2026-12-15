@@ -2,7 +2,6 @@
 
 namespace App\Actions;
 
-use App\Jobs\DeleteImageFiles;
 use App\Models\Pin;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;

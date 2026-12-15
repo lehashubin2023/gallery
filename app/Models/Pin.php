@@ -19,7 +19,7 @@ use Laravel\Scout\Searchable;
 class Pin extends Model
 {
     /** @use HasFactory<Factory<Pin>> */
-    use Searchable, HasFactory;
+    use HasFactory, Searchable;
 
     /**
      * Serialize the pin date without a time component.
@@ -29,7 +29,7 @@ class Pin extends Model
     protected function casts(): array
     {
         return [
-            'date' => 'date:Y-m-d'
+            'date' => 'date:Y-m-d',
         ];
     }
 
