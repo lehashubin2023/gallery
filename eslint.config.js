@@ -76,6 +76,7 @@ export default defineConfigWithVueTs(
         ignores: [
             'vendor',
             'node_modules',
+            'nativephp/electron/dist/**',
             'public',
             'bootstrap/ssr',
             'tailwind.config.js',

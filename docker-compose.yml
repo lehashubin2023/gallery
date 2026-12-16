@@ -1,7 +1,20 @@
 name: gallery
 
 services:
-  # llm:
+  nativephp:
+    profiles: [build]
+    build: ./docker/nativephp
+    platform: linux/amd64
+    volumes:
+      - ./:/source:ro
+      - ./nativephp:/output
+      - nativephp-cache:/home/builder/.cache
+    environment:
+      APP_NAME: ${APP_NAME:-LocalGallery}
+      NATIVEPHP_APP_ID: ${NATIVEPHP_APP_ID:-local.gallery.desktop}
+      NATIVEPHP_APP_VERSION: ${NATIVEPHP_APP_VERSION:-0.1.0}
+      NATIVEPHP_APP_AUTHOR: ${NATIVEPHP_APP_AUTHOR:-LocalGallery}
+      NATIVEPHP_UPDATER_ENABLED: "false"
 
   nginx:
     image: nginx:1.27-alpine
@@ -32,3 +45,6 @@ services:
 networks:
   gallery:
     driver: bridge
+
+volumes:
+  nativephp-cache:
