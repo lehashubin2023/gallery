@@ -1,13 +1,67 @@
-# Windows x64
+# Сборка LocalGallery для Windows x64
 
-Run from the project root using Docker Compose with Linux containers.
+[Установка, запуск в Docker и разработка с NativePHP](../README.md) · [Хранение данных](../README.md#где-хранятся-данные) · [Лимиты PHP](../README.md#php-и-загрузка-фотографий)
+
+## Параметры приложения
+
+Выполняйте команды из корня проекта, где находится [docker-compose.yml](../docker-compose.yml). Для сборки достаточно Docker Compose v2 с Linux-контейнерами и доступом в интернет. Можно собрать приложение без запущенных `php` и `nginx`, локальной базы, `vendor` и `node_modules`.
+
+Проверьте четыре значения в корневом `.env`. Если они отсутствуют, Compose использует показанные ниже значения по умолчанию.
+
+```dotenv
+APP_NAME=LocalGallery
+NATIVEPHP_APP_ID=local.gallery.desktop
+NATIVEPHP_APP_VERSION=0.1.0
+NATIVEPHP_APP_AUTHOR=LocalGallery
+```
+
+| Переменная | Назначение |
+| --- | --- |
+| `APP_NAME` | Название приложения и часть имени установщика. Сохраните имя между выпусками, чтобы Electron продолжал использовать прежнюю папку профиля. |
+| `NATIVEPHP_APP_ID` | Постоянный идентификатор приложения. Для собственного продукта выберите уникальное значение перед первым выпуском и сохраните его для обновлений. |
+| `NATIVEPHP_APP_VERSION` | Версия выпуска в формате `X.Y.Z`. Увеличивайте её при каждом выпуске, особенно при изменении схемы БД. |
+| `NATIVEPHP_APP_AUTHOR` | Автор или организация в метаданных приложения. Значение с пробелами заключите в двойные кавычки. |
+
+При локальной разработке дополнительно задайте `NATIVEPHP_UPDATER_ENABLED=false`. В сборке через Docker автоматическое обновление всегда выключено. Настройки окна и встроенного PHP находятся в [NativeAppServiceProvider](../app/Providers/NativeAppServiceProvider.php), параметры NativePHP — в [config/nativephp.php](../config/nativephp.php).
+
+## Сборка
+
+Закройте приложение, если оно запущено из `win-unpacked`. Для новой сборки и последующих пересборок используйте одну команду.
 
 ```sh
 docker compose run --rm --build nativephp
 ```
 
-The build profile runs separately from the web services. It installs dependencies from the lock files and builds the frontend in a temporary directory. The named Docker volume caches downloads.
+Сервис `nativephp` относится к профилю `build`. Явный вызов запускает его отдельно. Обычный `docker compose up` поднимает только веб-сервисы. Первая сборка дольше последующих, поскольку Docker загружает системные пакеты, PHP для Windows, Electron и инструменты NSIS. Том `nativephp-cache` сохраняет скачанные зависимости между запусками.
 
-Set `APP_NAME`, `NATIVEPHP_APP_AUTHOR`, `NATIVEPHP_APP_ID` and `NATIVEPHP_APP_VERSION` in the project .env. Keep the ID stable and increment the version for each release to trigger migrations. The build generates a separate app key, disables auto-updates and excludes development data. It does not sign or publish the installer.
+[Скрипт сборки](../docker/nativephp/build.sh) копирует исходники во временный каталог контейнера. Он включает текущие локальные правки даже до коммита. Скрипт устанавливает зависимости по lock-файлам, выполняет `npm run build` и запускает `php artisan native:build win x64` под Xvfb.
 
-The installer and the unpacked application are written to `nativephp/electron/dist/`. Keep the whole `win-unpacked` directory together. Close the unpacked application before rebuilding.
+Сборщик генерирует отдельный `.env` с новым `APP_KEY`, `APP_ENV=production`, `APP_DEBUG=false`, SQLite, диском `public` и синхронной индексацией TNTSearch. Исходный `.env`, локальные фотографии, база и поисковый индекс в дистрибутив не копируются. Не помещайте секреты в PHP-код, клиентские ресурсы и переменные `VITE_*`. В этом варианте сборки PHP-исходники доступны получателю.
+
+## Результат и передача пользователям
+
+После сообщения `Windows build ready` откройте `nativephp/electron/dist/`.
+
+| Результат для версии 0.1.0 | Что передать |
+| --- | --- |
+| `LocalGallery-0.1.0-setup.exe` | Только этот файл для обычной установки Windows x64. |
+| `win-unpacked/localgallery.exe` | ZIP **всей папки** `win-unpacked` для запуска после распаковки. |
+
+Файлы для распространения исключены из Git. Скрипт обновляет `win-unpacked` и копирует установщик текущей версии. Установщики других версий могут остаться рядом. Проверьте номер в имени перед отправкой. Подпись сертификатом и публикация в этой конфигурации не выполняются.
+
+## Выпуск обновления
+
+1. Сохраните прежние `APP_NAME` и `NATIVEPHP_APP_ID`. Измените `NATIVEPHP_APP_VERSION`, например с `0.1.0` на `0.1.1`.
+2. Выполните сборку и проверьте `win-unpacked/localgallery.exe`. Создайте пин с двумя фото, измените порядок, найдите пин через поиск и перезапустите приложение. Убедитесь, что фотографии открываются и порядок сохранился.
+3. Проверьте установщик отдельно на чистом профиле Windows и поверх предыдущего выпуска с тестовыми данными. Перед обновлением рабочей галереи сделайте [резервную копию](../README.md#где-хранятся-данные).
+4. Передайте пользователям новый установщик. При первом запуске и при смене версии NativePHP применяет миграции к пользовательской базе. Пересборка с прежним номером версии может пропустить новые миграции.
+
+## Диагностика
+
+| Симптом | Действие |
+| --- | --- |
+| `spawn .../7za ENOENT` при сборке в Alpine | Запустите сервис `nativephp`. Загруженный 7-Zip требует загрузчик glibc. [Образ сборщика](../docker/nativephp/Dockerfile) использует Debian и Wine. |
+| Нет установщика или `public/build/manifest.json` | Проверьте вывод Vite и `electron-builder` выше первой ошибки. Скрипт проверяет оба файла до копирования. Старая сборка в `dist` может остаться после сбоя. |
+| Не удаётся записать файлы в `dist` | Закройте распакованную программу. На Linux проверьте право записи в `nativephp/` у пользователя сборщика с UID `1000`. |
+| Пустое окно после запуска | Проверьте наличие `win-unpacked/resources/build/app/public/build/manifest.json`, затем журналы в `storage/logs` профиля приложения. Для проверки используйте всю папку `win-unpacked`. |
+| Изменение в корневом `.env` не попало в EXE | Проверьте список параметров сервиса `nativephp` и создание `.env` в скрипте. После изменения пересоберите приложение. |
