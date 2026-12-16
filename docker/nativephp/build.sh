@@ -34,18 +34,21 @@ export VITE_APP_NAME="$APP_NAME"
 mkdir -p nativephp "$HOME/.cache/binaries"
 ln -s "$HOME/.cache/binaries" nativephp/binaries
 composer install --no-interaction --no-progress --prefer-dist --no-dev
+node /source/docker/nativephp/prepare.mjs
 npm ci
 npm run build
 xvfb-run -a php artisan native:build win x64 --no-interaction
 
 # NativePHP may return zero even if electron-builder failed.
 dist=nativephp/electron/dist
-test -s "$dist/$APP_NAME-$NATIVEPHP_APP_VERSION-setup.exe" || {
+installer="$dist/$APP_NAME-$NATIVEPHP_APP_VERSION-setup.exe"
+# A failed NSIS build can leave a small uninstaller stub at the final path.
+test -s "$installer" && test -s "$installer.blockmap" || {
     echo "Missing Windows installer. Check electron-builder output." >&2
     exit 1
 }
 test -s "$dist/win-unpacked/resources/build/app/public/build/manifest.json"
 mkdir -p /output/electron/dist
 rsync -r --delete "$dist/win-unpacked/" /output/electron/dist/win-unpacked/
-cp "$dist/$APP_NAME-$NATIVEPHP_APP_VERSION-setup.exe" /output/electron/dist/
+cp "$installer" /output/electron/dist/
 echo "Windows build ready: nativephp/electron/dist/$APP_NAME-$NATIVEPHP_APP_VERSION-setup.exe"

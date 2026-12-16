@@ -12,7 +12,7 @@ services:
     environment:
       APP_NAME: ${APP_NAME:-LocalGallery}
       NATIVEPHP_APP_ID: ${NATIVEPHP_APP_ID:-local.gallery.desktop}
-      NATIVEPHP_APP_VERSION: ${NATIVEPHP_APP_VERSION:-0.1.0}
+      NATIVEPHP_APP_VERSION: ${NATIVEPHP_APP_VERSION:-0.1.1}
       NATIVEPHP_APP_AUTHOR: ${NATIVEPHP_APP_AUTHOR:-LocalGallery}
       NATIVEPHP_UPDATER_ENABLED: "false"
 
