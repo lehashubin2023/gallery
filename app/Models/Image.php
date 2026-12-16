@@ -10,7 +10,6 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * @property int $pin_id
@@ -48,14 +47,14 @@ class Image extends Model
     }
 
     /**
-     * Build the public URL from the stored file name.
+     * Build a relative URL for the original image.
      *
      * @return Attribute<string, never>
      */
     protected function url(): Attribute
     {
         return Attribute::make(
-            get: fn () => Storage::disk('public')->url($this->name),
+            get: fn () => route('images.show', $this, absolute: false),
         );
     }
 }

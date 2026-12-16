@@ -77,12 +77,29 @@ class PinStorageTest extends TestCase
         $disk = Storage::disk('public');
         $this->assertSame([$image->name], $disk->allFiles());
         $this->assertSame($contents, $disk->get($image->name));
-        $photo = ['id' => $image->id, 'position' => 1, 'url' => $disk->url($image->name)];
+        $photo = ['id' => $image->id, 'position' => 1, 'url' => "/images/{$image->id}"];
 
         $this->getJson(route('home.images'))->assertOk()
             ->assertExactJson(['pins' => [['id' => $image->pin_id, 'images' => [$photo]]], 'last' => $image->pin_id]);
         $this->getJson(route('pins.get', $image->pin_id))->assertOk()
             ->assertJsonPath('pin.images', [$photo]);
+
+        $this->get($photo['url'])->assertOk()
+            ->assertHeader('Content-Type', 'image/jpeg')
+            ->assertStreamedContent($contents);
+    }
+
+    public function test_image_route_returns_not_found_for_a_missing_file_or_record(): void
+    {
+        $pin = Pin::create(['date' => '2026-12-06']);
+        $image = $pin->images()->create(['name' => 'missing.jpg', 'position' => 1]);
+        $url = $image->url;
+
+        $this->get($url)->assertNotFound();
+
+        $image->delete();
+        Storage::disk('public')->put($image->name, 'orphaned');
+        $this->get($url)->assertNotFound();
     }
 
     public function test_failed_upload_rolls_back_rows_and_removes_all_written_files(): void
