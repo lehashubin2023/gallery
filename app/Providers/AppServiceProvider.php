@@ -3,23 +3,42 @@
 namespace App\Providers;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Laravel\Fortify\Fortify;
+use PDO;
+use Pdo\Sqlite;
 
 class AppServiceProvider extends ServiceProvider
 {
     /**
-     * Disable Fortify routes because the gallery does not use authentication.
+     * Register application services.
      */
     public function register(): void
     {
         // Authentication is disabled: Fortify must not register any of its
         // routes (login, logout, password reset, two-factor, passkeys).
         Fortify::ignoreRoutes();
+
+        DB::extend('nativephp', function (array $config, string $name): Connection {
+            // Only the desktop launcher may create the SQLite file.
+            if (PHP_VERSION_ID >= 80400) {
+                $config['options'][Sqlite::ATTR_OPEN_FLAGS] = Sqlite::OPEN_READWRITE;
+            } else {
+                $config['options'][PDO::SQLITE_ATTR_OPEN_FLAGS] = PDO::SQLITE_OPEN_READWRITE;
+            }
+
+            $connection = $this->app['db.factory']->make($config, $name);
+
+            // Connect before the first query so migrate --force cannot retry it by creating the file.
+            $connection->getPdo();
+
+            return $connection;
+        });
     }
 
     /**

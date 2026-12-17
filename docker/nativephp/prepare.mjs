@@ -51,6 +51,17 @@ const databasePath = gallery ?? join(app.getPath('userData'), 'database');`,
         `NATIVEPHP_DATABASE_PATH: databaseFile,
         GALLERY_IMAGES_PATH: gallery ? join(gallery, 'images') : join(storagePath, 'app', 'public'),`,
     ],
+    // Only prepareGallery may create a database, and only on first launch.
+    [
+        `    mkdirSync(databasePath, { recursive: true });
+    try {
+        statSync(databaseFile);
+    }
+    catch (_a) {
+        writeFileSync(databaseFile, '');
+    }`,
+        '',
+    ],
     // Gallery paths belong to the current profile, not to the app's cached config.
     ["['artisan', 'optimize']", "['artisan', 'optimize', '--except=config']"],
     [

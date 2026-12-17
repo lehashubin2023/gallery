@@ -1,10 +1,11 @@
 import {
     accessSync,
+    closeSync,
     constants,
     copyFileSync,
-    existsSync,
     mkdirSync,
     mkdtempSync,
+    openSync,
     readFileSync,
     readdirSync,
     renameSync,
@@ -15,6 +16,17 @@ import {
 } from 'node:fs';
 import { basename, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+
+function exists(path) {
+    // Do not mistake a permission error for a missing profile.
+    return statSync(path, { throwIfNoEntry: false }) !== undefined;
+}
+
+function checkDatabase(file) {
+    // Open for reading and writing without creating or truncating the file.
+    closeSync(openSync(file, 'r+'));
+    openGallery(file).close();
+}
 
 function openGallery(file) {
     const db = new DatabaseSync(file, { readOnly: true });
@@ -71,10 +83,22 @@ function copyLegacyGallery(profile, directory) {
 export function prepareGallery(profile, program) {
     const settings = join(profile, 'settings.json');
     const pending = join(profile, 'gallery.path');
-    const configured = existsSync(settings);
+    const configured = exists(settings);
+    const legacy = join(profile, 'database');
+    const hasProfile = () =>
+        exists(legacy) || exists(join(profile, 'nativephp.json'));
 
     // Direct launches of win-unpacked have no installer selection.
-    if (!configured && !existsSync(pending)) {
+    if (!configured && !exists(pending)) {
+        const database = join(legacy, 'database.sqlite');
+
+        if (hasProfile()) {
+            checkDatabase(database);
+        } else {
+            mkdirSync(legacy);
+            writeFileSync(database, '', { flag: 'wx' });
+        }
+
         return null;
     }
 
@@ -98,24 +122,18 @@ export function prepareGallery(profile, program) {
     accessSync(directory, constants.W_OK);
 
     if (!configured && readdirSync(directory).length === 0) {
-        const legacy = join(profile, 'database', 'database.sqlite');
-
-        if (existsSync(legacy) && statSync(legacy).size > 0) {
+        if (hasProfile()) {
             copyLegacyGallery(profile, directory);
         } else {
             mkdirSync(images);
             writeFileSync(database, '', { flag: 'wx' });
         }
     } else {
-        accessSync(database, constants.W_OK);
+        checkDatabase(database);
         accessSync(images, constants.W_OK);
 
         if (!statSync(images).isDirectory()) {
             throw new Error('The gallery images folder is missing.');
-        }
-
-        if (!configured) {
-            openGallery(database).close();
         }
     }
 
