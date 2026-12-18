@@ -78,7 +78,7 @@ export function useGallery(props: GalleryProps) {
                 error.value =
                     reason instanceof Error
                         ? reason.message
-                        : 'Unable to load pins.';
+                        : 'Unable to load posts.';
             }
         } finally {
             if (controller === request) {
