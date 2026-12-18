@@ -40,7 +40,7 @@ docker compose run --rm --build nativephp
 
 ## Иконка Windows
 
-Добавьте квадратный `public/icon.png` (рекомендуемый размер 1024 × 1024) и при необходимости `public/icon.ico` с несколькими размерами, включая 256 × 256. Используйте одинаковый рисунок для обоих файлов. NativePHP копирует их во время сборки. `public/favicon.ico` относится к веб-версии. Увеличьте версию и повторите сборку. См. [иконки NativePHP](https://nativephp.com/docs/desktop/2/getting-started/development).
+В сборку входят [иконка приложения](../public/icon.png) и [иконка Windows](../public/icon.ico) с размерами 16, 24, 32, 48, 64, 128 и 256 пикселей. При смене иконки замените оба файла и пересоберите приложение. `public/favicon.ico` относится к веб-версии. См. [иконки NativePHP](https://nativephp.com/docs/desktop/2/getting-started/development).
 
 ## Результат и передача пользователям
 
