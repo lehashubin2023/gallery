@@ -108,6 +108,14 @@ export function useGallery(props: GalleryProps) {
             : [...selectedTags.value, id];
     }
 
+    function removePin(id: number) {
+        pins.value = pins.value.filter((pin) => pin.id !== id);
+
+        if (id === last.value) {
+            last.value = pins.value.at(-1)?.id ?? null;
+        }
+    }
+
     function showAll() {
         search.value = '';
         selectedTags.value = [];
@@ -128,6 +136,7 @@ export function useGallery(props: GalleryProps) {
         error,
         load,
         toggleTag,
+        removePin,
         showAll,
         retry: () => load(retryReset),
     };

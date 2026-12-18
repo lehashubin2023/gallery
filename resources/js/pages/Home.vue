@@ -35,6 +35,7 @@ const {
     error,
     load,
     toggleTag,
+    removePin,
     showAll,
     retry,
 } = useGallery(props);
@@ -513,7 +514,7 @@ onBeforeUnmount(() => {
             @tag-updated="updateTag"
             @saved="load(true)"
             @close="activePin = null"
-            @deleted="(id) => (pins = pins.filter((pin) => pin.id !== id))"
+            @deleted="removePin"
         />
     </main>
 </template>

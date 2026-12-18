@@ -58,12 +58,33 @@ class PinTest extends TestCase
             ->assertJsonMissingPath('images');
     }
 
+    public function test_tag_filter_requires_all_selected_tags_and_allows_extra_tags(): void
+    {
+        [$first, $second, $third] = Tag::factory()->count(3)->create();
+        $this->pin()->tags()->attach($first);
+        $this->pin()->tags()->attach($second);
+        $both = $this->pin();
+        $both->tags()->attach([$first->id, $second->id]);
+        $all = $this->pin();
+        $all->tags()->attach([$first->id, $second->id, $third->id]);
+
+        $this->getJson(route('home.images', ['tags' => [$first->id, $second->id, $first->id]]))
+            ->assertOk()->assertJsonCount(2, 'pins')
+            ->assertJsonPath('pins.0.id', $all->id)
+            ->assertJsonPath('pins.1.id', $both->id);
+    }
+
     public function test_pagination_is_stable_in_both_directions_and_ends_with_an_empty_page(): void
     {
+        $newest = $this->pin();
+        $newest->update(['date' => '2026-12-07']);
         $ids = [];
         for ($i = 0; $i < 14; $i++) {
             $ids[] = $this->pin()->id;
         }
+        $oldest = $this->pin();
+        $oldest->update(['date' => '2026-12-05']);
+        $ids = [$oldest->id, ...$ids, $newest->id];
         foreach (['asc' => $ids, 'desc' => array_reverse($ids)] as $direction => $expected) {
             $first = $this->getJson(route('home.images', ['sort_by' => $direction]))->assertOk();
             $this->assertSame(array_slice($expected, 0, 12), array_column($first->json('pins'), 'id'));
