@@ -524,7 +524,7 @@
     border: 1px solid #d9d9d9;
     border-radius: inherit;
     box-shadow: 0 4px 4px #00000017;
-    transition: transform 0.6s ease-in-out;
+    transition: transform 0.3s ease-in-out;
 }
 .photo-tile-actions {
     position: absolute;
@@ -567,14 +567,16 @@
 .is-reordering .pin-photo-tile::before {
     content: '';
     position: absolute;
-    inset: 20%;
+    inset: 0;
     pointer-events: none;
     z-index: 1;
     border-radius: 2px;
     background: #e2e2e280;
     backdrop-filter: blur(3.2px);
     opacity: 0;
-    transition: opacity 0.6s ease-in-out;
+    transition:
+        transform 0.3s ease-in-out,
+        opacity 0.2s ease-out 0.3s;
 }
 .photo-move-indicator {
     z-index: 2;
@@ -589,40 +591,25 @@
     cursor: grab;
     touch-action: none;
     user-select: none;
-    animation: photo-shake 0.2s cubic-bezier(0.68, -0.55, 0.27, 1.55) infinite
-        alternate;
 }
 .is-reordering .pin-photo-tile.is-dragging {
     cursor: grabbing;
-    animation: none;
 }
 .is-reordering .pin-photo-tile:is(:hover, :focus-visible, .is-dragging)::before,
+.is-reordering .pin-photo-tile:is(:hover, :focus-visible, .is-dragging) > img {
+    transform: scale(0.6);
+    transition-delay: 0.2s;
+}
+.is-reordering
+    .pin-photo-tile:is(:hover, :focus-visible, .is-dragging)::before {
+    opacity: 1;
+    transition-delay: 0.2s, 0s;
+}
 .is-reordering
     .pin-photo-tile:is(:hover, :focus-visible, .is-dragging)
     .photo-move-indicator {
     opacity: 1;
-}
-.is-reordering .pin-photo-tile:is(:hover, :focus-visible, .is-dragging) > img {
-    transform: scale(0.6);
-}
-@keyframes photo-shake {
-    from {
-        rotate: 0deg;
-    }
-    to {
-        rotate: 1deg;
-    }
-}
-.pin-photo-tile .photo-remove {
-    position: absolute;
-    top: 4px;
-    right: 4px;
-    z-index: 3;
-    width: 32px;
-    min-width: 32px;
-    height: 32px;
-    min-height: 32px;
-    padding: 0;
+    transition: opacity 0.2s ease-out 0.4s;
 }
 .pin-photos-panel .photo-limit-message {
     margin: 16px 0 0;
@@ -884,9 +871,6 @@
     object-fit: contain;
     overflow: visible;
     border-radius: 0;
-}
-.pin-slideshow .slide-dot-art--inactive {
-    transform: scale(0.875);
 }
 
 @media (hover: none) {

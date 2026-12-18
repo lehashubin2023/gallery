@@ -143,7 +143,7 @@ function touchend(event: TouchEvent) {
         tabindex="0"
         role="region"
         aria-roledescription="carousel"
-        aria-label="Pin photos"
+        aria-label="Post photos"
         @keydown="keydown"
         @touchstart.passive="startX = $event.changedTouches[0].clientX"
         @touchend.passive="touchend"
@@ -206,9 +206,6 @@ function touchend(event: TouchEvent) {
                 >
                     <img
                         class="slide-dot-art"
-                        :class="{
-                            'slide-dot-art--inactive': slide !== dot.index,
-                        }"
                         :src="
                             slide === dot.index
                                 ? '/design-assets/figma/dot-active.svg'

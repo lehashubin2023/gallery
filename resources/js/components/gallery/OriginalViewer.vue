@@ -45,8 +45,10 @@ function hideControls() {
     visible.value = false;
 }
 function keyboardControls(event: KeyboardEvent) {
-    if (['Tab', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
+    if (event.key === 'Tab') {
         visible.value = true;
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        hideControls();
     }
 }
 function keydown(event: KeyboardEvent) {

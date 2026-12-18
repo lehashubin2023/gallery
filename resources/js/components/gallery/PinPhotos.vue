@@ -153,7 +153,7 @@ defineExpose({ goBack });
         <button
             type="button"
             class="ui-pill ui-icon panel-back"
-            aria-label="Back to pin editor"
+            aria-label="Back to post editor"
             @click="goBack"
         >
             <GalleryIcon name="left" />
@@ -217,24 +217,13 @@ defineExpose({ goBack });
                             delete
                         </button>
                     </div>
-                    <template v-else>
-                        <span
-                            class="ui-pill ui-icon ui-pill--static photo-move-indicator"
-                            aria-hidden="true"
-                        >
-                            <GalleryIcon name="move" />
-                        </span>
-                        <button
-                            type="button"
-                            class="ui-pill ui-icon ui-pill--overlay photo-remove"
-                            :aria-label="`Delete photo ${index + 1}`"
-                            @pointerdown.stop
-                            @dragstart.stop.prevent
-                            @click="removePhoto(index)"
-                        >
-                            <GalleryIcon name="close" />
-                        </button>
-                    </template>
+                    <span
+                        v-else
+                        class="ui-pill ui-icon ui-pill--static photo-move-indicator"
+                        aria-hidden="true"
+                    >
+                        <GalleryIcon name="move" />
+                    </span>
                 </div>
             </TransitionGroup>
             <p
@@ -250,7 +239,7 @@ defineExpose({ goBack });
                     <button
                         type="button"
                         class="ui-pill"
-                        :disabled="items.length < 2"
+                        :disabled="!valid || items.length < 2"
                         @click="reordering = true"
                     >
                         reorder
