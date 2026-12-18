@@ -18,21 +18,14 @@ function measure() {
             0,
             document.documentElement.scrollHeight - window.innerHeight,
         );
-        const grid = props.content
-            ?.querySelector('.image-grid')
-            ?.getBoundingClientRect();
-        top.value = Math.max(12, grid?.top ?? 0);
-        left.value = Math.min(
-            window.innerWidth - 14,
-            (grid?.right ?? window.innerWidth) + 15,
-        );
-        const bottom = Math.min(window.innerHeight - 12, grid?.bottom ?? 0);
-        height.value = Math.max(0, bottom - top.value);
+        top.value = 12;
+        left.value = window.innerWidth - 18;
+        height.value = Math.max(0, window.innerHeight - 24);
 
         // The narrow native scroll area has the same range as the page.
         // Its own scrollbar keeps mouse dragging and keyboard scrolling native.
         void nextTick(() => {
-            if (scrollbar.value && height.value >= 32) {
+            if (scrollbar.value) {
                 scrollbar.value.scrollTop = window.scrollY;
                 syncedScrollTop = scrollbar.value.scrollTop;
             }
@@ -42,7 +35,6 @@ function measure() {
 function scrollPage() {
     if (
         scrollbar.value &&
-        height.value >= 32 &&
         Math.abs(scrollbar.value.scrollTop - syncedScrollTop) > 1 &&
         Math.abs(scrollbar.value.scrollTop - window.scrollY) > 1
     ) {

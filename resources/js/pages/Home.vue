@@ -217,44 +217,14 @@ async function confirmTagAction() {
         tagSaving.value = false;
     }
 }
-let returnFrame = 0;
-let moveEvents: AbortController | undefined;
-function stopMovingUp() {
-    cancelAnimationFrame(returnFrame);
-    moveEvents?.abort();
-}
 function moveUp() {
-    stopMovingUp();
-    const start = window.scrollY;
-    const reduced = window.matchMedia(
-        '(prefers-reduced-motion: reduce)',
-    ).matches;
-    const duration = reduced ? 0 : Math.min(1400, 400 + start / 10);
-    const started = performance.now();
-
-    function animate(now: number) {
-        const progress = duration ? Math.min(1, (now - started) / duration) : 1;
-        const remaining = (1 + Math.cos(Math.PI * progress)) / 2;
-        window.scrollTo({ top: start * remaining, behavior: 'instant' });
-
-        if (progress < 1) {
-            returnFrame = requestAnimationFrame(animate);
-        } else {
-            stopMovingUp();
-            searchInput.value?.focus({ preventScroll: true });
-        }
-    }
-
-    moveEvents = new AbortController();
-
-    for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
-        window.addEventListener(event, stopMovingUp, {
-            signal: moveEvents.signal,
-            passive: true,
-        });
-    }
-
-    returnFrame = requestAnimationFrame(animate);
+    window.scrollTo({
+        top: 0,
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+            ? 'instant'
+            : 'smooth',
+    });
+    searchInput.value?.focus({ preventScroll: true });
 }
 function loadAtEnd() {
     if (
@@ -292,7 +262,6 @@ onMounted(() => {
     }
 });
 onBeforeUnmount(() => {
-    stopMovingUp();
     tagAnimation?.cancel();
     document.removeEventListener('pointerdown', outsideSort);
     pageObserver?.disconnect();
