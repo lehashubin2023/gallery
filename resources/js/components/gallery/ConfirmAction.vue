@@ -23,6 +23,7 @@ const emit = defineEmits<{ confirm: []; cancel: []; dismiss: [] }>();
 <template>
     <GalleryModal
         class="confirm-dialog"
+        :class="{ 'confirm-dialog--delete': confirmLabel === 'delete' }"
         :label="title"
         :busy="busy"
         @close="emit('dismiss')"

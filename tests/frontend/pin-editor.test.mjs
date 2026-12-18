@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import {
     displayDate,
     existingImages,
+    formatDateInput,
     imageFileError,
     parseDisplayDate,
     pinFormData,
@@ -11,6 +12,18 @@ import {
 function photo(name, bytes = 1) {
     return new File([new Uint8Array(bytes)], name, { type: 'image/png' });
 }
+
+test('date input adds separators as you type and accepts pasted dates', () => {
+    assert.equal(formatDateInput('1'), '1');
+    assert.equal(formatDateInput('16'), '16/');
+    assert.equal(formatDateInput('16/1'), '16/1');
+    assert.equal(formatDateInput('16/11'), '16/11/');
+    assert.equal(formatDateInput('16/11', true), '16/11');
+    assert.equal(formatDateInput('16/11/2', true), '16/11/2');
+    assert.equal(formatDateInput('16112026'), '16/11/2026');
+    assert.equal(formatDateInput('16.11.2026'), '16/11/2026');
+    assert.equal(formatDateInput('a16/11/20261'), '16/11/2026');
+});
 
 test('editor dates round-trip and reject invalid calendar days', () => {
     assert.equal(displayDate('2024-02-29'), '29/02/2024');

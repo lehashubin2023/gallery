@@ -231,8 +231,8 @@
     flex: 1;
     min-height: 0;
     overflow: auto;
-    padding: 16px 16px 24px;
-    margin: -16px -16px 0;
+    padding: 16px 16px 15px;
+    margin: -16px -16px -15px;
 }
 .panel-back {
     position: absolute;
@@ -262,7 +262,7 @@
     width: auto;
     height: auto;
     max-width: 100%;
-    max-height: 394px;
+    max-height: clamp(180px, 100svh - 296px, 394px);
     border: 1px solid #d9d9d9;
     border-radius: inherit;
     box-shadow: 0 4px 4px #00000017;
@@ -299,8 +299,11 @@
 .editor-fields {
     min-width: 0;
 }
-.editor-field {
-    margin-bottom: 20px;
+.editor-metadata {
+    display: grid;
+    gap: 24px;
+    min-height: 138px;
+    align-content: start;
 }
 .editor-field label,
 .field-label {
@@ -328,9 +331,13 @@
 .editor-name,
 .inline-title {
     font-family: var(--font-display);
-    height: 42px;
+    field-sizing: content;
+    min-height: 23px;
+    max-height: 43px;
+    padding-bottom: 3px;
+    margin-bottom: -3px;
     font-size: 20px;
-    line-height: 20.35px;
+    line-height: 20px;
     color: #404040;
     overflow: auto;
     resize: none;
@@ -359,9 +366,6 @@
 .inline-date {
     width: 11ch;
     height: 18px;
-}
-.editor-field:first-child {
-    margin-bottom: 22px;
 }
 .editor-tag-field {
     margin-top: 40px;
@@ -439,21 +443,19 @@
     display: flex;
     gap: 10px;
 }
-.editor-footer button:first-child {
+.editor-footer button:first-of-type {
     min-width: 110px;
 }
 .editor-footer {
     flex-shrink: 0;
     justify-content: flex-end;
     margin-top: auto;
-    padding-top: 32px;
+    padding-top: 31px;
 }
 .pin-progress {
-    display: block;
-    text-align: right;
+    margin-right: auto;
     color: #777775;
-    font-size: 13px;
-    margin: 0 0 10px;
+    font-size: 15px;
 }
 .editor-error {
     margin-top: 20px;
@@ -689,7 +691,7 @@
         font-size: 11px;
     }
 }
-@media (min-width: 1101px) {
+@media (min-width: 1074px) {
     .photo-tile-actions .ui-pill:first-child {
         min-width: 119px;
     }
@@ -697,15 +699,12 @@
         min-width: 83px;
     }
 }
-@media (max-width: 1100px) {
+@media (max-width: 1073px) {
     .ui-dialog.pin-editor {
         padding-inline: 80px 50px;
     }
     .panel-back {
         left: 18px;
-    }
-    .pin-editor-layout {
-        grid-template-columns: minmax(0, 263px) minmax(0, 1fr);
     }
     .pin-view-layout {
         grid-template-columns: minmax(0, 1fr) minmax(210px, 28%);
@@ -757,9 +756,6 @@
     }
     .editor-main-photo img {
         max-height: 38svh;
-    }
-    .editor-field {
-        margin-bottom: 20px;
     }
     .editor-tag-field {
         margin-top: 24px;
@@ -814,9 +810,8 @@
     .ui-dialog.pin-confirm h2 {
         font-size: 32px;
     }
-    .pin-progress {
-        margin-top: 0;
-        margin-bottom: 20px;
+    .editor-footer {
+        flex-wrap: wrap;
     }
 }
 

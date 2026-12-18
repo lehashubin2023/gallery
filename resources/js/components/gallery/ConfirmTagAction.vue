@@ -13,10 +13,9 @@ const emit = defineEmits<{ cancel: []; confirm: [] }>();
     <ConfirmAction
         :title="
             action === 'delete'
-                ? 'Delete this tag?'
+                ? `Delete tag\n“${tagTitle}”?`
                 : 'Want to save your changes?'
         "
-        :class="{ 'confirm-dialog--delete': action === 'delete' }"
         :aria-describedby="
             action === 'delete' ? 'tag-delete-description' : undefined
         "
@@ -30,11 +29,12 @@ const emit = defineEmits<{ cancel: []; confirm: [] }>();
         @cancel="emit('cancel')"
         @confirm="emit('confirm')"
     >
-        <div v-if="action === 'delete'" id="tag-delete-description">
-            <p class="confirm-tag-name">“{{ tagTitle }}”</p>
-            <p class="confirm-tag-note">
-                The tag will be removed from all pins.
-            </p>
-        </div>
+        <p
+            v-if="action === 'delete'"
+            id="tag-delete-description"
+            class="confirm-tag-note"
+        >
+            This tag will be removed from all posts.
+        </p>
     </ConfirmAction>
 </template>

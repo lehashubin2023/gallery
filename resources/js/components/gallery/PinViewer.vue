@@ -22,7 +22,7 @@ const props = defineProps<{
 const emit = defineEmits<{
     close: [];
     deleted: [id: number];
-    saved: [];
+    saved: [newTagId?: number];
     tagCreated: [tag: Tag];
     tagUpdated: [tag: Tag];
 }>();
@@ -60,15 +60,16 @@ async function loadDetails() {
             error.value =
                 reason instanceof Error
                     ? reason.message
-                    : 'Unable to open pin.';
+                    : 'Unable to open post.';
         }
     } finally {
         loading.value = false;
     }
 }
-function saved() {
+function saved(lastTagId?: number) {
     editing.value = false;
-    emit('saved');
+    const existing = info.value?.tags.some((tag) => tag.id === lastTagId);
+    emit('saved', existing ? undefined : lastTagId);
     void loadDetails();
 }
 function removed() {
@@ -111,14 +112,14 @@ onBeforeUnmount(() => {
 <template>
     <GalleryModal
         class="pin-viewer"
-        label="View pin"
+        label="View post"
         @close="emit('close')"
         @keydown="keydown"
     >
         <button
             type="button"
             class="ui-pill ui-icon pin-view-back"
-            aria-label="Close pin"
+            aria-label="Close post"
             autofocus
             @click="emit('close')"
         >
@@ -165,7 +166,7 @@ onBeforeUnmount(() => {
             <button
                 type="button"
                 class="ui-pill ui-icon"
-                aria-label="Edit pin"
+                aria-label="Edit post"
                 :disabled="loading || !info"
                 @click="editing = true"
             >

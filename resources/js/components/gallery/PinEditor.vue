@@ -5,6 +5,7 @@ import { galleryRequest, renameTag, tagErrorMessage } from '@/lib/gallery-api';
 import {
     displayDate,
     existingImages,
+    formatDateInput,
     localDate,
     parseDisplayDate,
     pinFormData,
@@ -30,12 +31,13 @@ const props = withDefaults(
         limits: UploadLimits;
         startWithPhotos?: boolean;
         progress?: string;
+        initialTagId?: number;
     }>(),
     { files: () => [], startWithPhotos: false, progress: '' },
 );
 const emit = defineEmits<{
     close: [];
-    saved: [];
+    saved: [lastTagId?: number];
     deleted: [];
     discarded: [];
     tagCreated: [tag: Tag];
@@ -59,7 +61,10 @@ const images = ref<DraftImage[]>(
 );
 const title = ref(props.pin?.title ?? props.files[0]?.name ?? '');
 const date = ref(props.pin?.date ?? localDate());
-const tagIds = ref(props.pin?.tags.map((tag) => tag.id) ?? []);
+const tagIds = ref(
+    props.pin?.tags.map((tag) => tag.id) ??
+        (props.initialTagId ? [props.initialTagId] : []),
+);
 const availableTags = ref(props.tags.map((tag) => ({ ...tag })));
 const screen = ref<'editor' | 'photos' | 'drop'>(
     props.startWithPhotos ? 'photos' : 'editor',
@@ -72,12 +77,11 @@ const editingDate = ref(false);
 const titleInput = ref<HTMLTextAreaElement>();
 const dateInput = ref<HTMLInputElement>();
 const dateText = ref(displayDate(date.value));
-const dateError = ref('');
 const confirmationTitles = {
     save: 'Want to save your changes?',
     leave: 'Go back? Your changes won’t be saved.',
-    delete: 'Sure you want to delete this?',
-    deleteLast: 'If you delete this image, you’ll also delete the pin.',
+    delete: 'Sure you want to delete this post?',
+    deleteLast: 'If you delete this image, you’ll also delete the post.',
 };
 const confirmation = ref<keyof typeof confirmationTitles | null>(null);
 const creatingTag = ref(false);
@@ -135,6 +139,7 @@ async function editField(field: 'title' | 'date') {
         titleInput.value?.focus({ preventScroll: true });
     } else {
         dateInput.value?.focus({ preventScroll: true });
+        dateInput.value?.select();
     }
 }
 async function close() {
@@ -169,28 +174,27 @@ function add(files: File[]) {
     screen.value =
         images.value.length > props.limits.max_images ? 'photos' : 'editor';
 }
+function inputDate(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const deleting = (event as InputEvent).inputType?.startsWith('delete');
+    const beforeCaret = input.value.slice(
+        0,
+        input.selectionStart ?? input.value.length,
+    );
+    const caret = formatDateInput(beforeCaret, deleting).length;
+    dateText.value = formatDateInput(input.value, deleting);
+    input.value = dateText.value;
+    input.setSelectionRange(caret, caret);
+}
 function finishDate() {
-    const parsed = parseDisplayDate(dateText.value);
-    dateError.value = parsed ? '' : 'Enter a valid date as DD/MM/YYYY.';
-
-    if (parsed) {
-        date.value = parsed;
+    // Removing the input on Escape also fires blur in Chromium.
+    if (editingDate.value) {
+        date.value = parseDisplayDate(dateText.value) ?? date.value;
         editingDate.value = false;
     }
-
-    return !!parsed;
-}
-function cancelDate() {
-    dateText.value = displayDate(date.value);
-    dateError.value = '';
-    editingDate.value = false;
 }
 function validate() {
     error.value = '';
-
-    if (editingDate.value && !finishDate()) {
-        return false;
-    }
 
     if (!date.value) {
         error.value = 'Choose a date.';
@@ -229,10 +233,10 @@ async function save() {
                 !!props.pin,
             ),
         });
-        emit('saved');
+        emit('saved', tagIds.value.at(-1));
     } catch (reason) {
         error.value =
-            reason instanceof Error ? reason.message : 'Unable to save pin.';
+            reason instanceof Error ? reason.message : 'Unable to save post.';
     } finally {
         busy.value = false;
     }
@@ -252,7 +256,7 @@ async function remove() {
         emit('deleted');
     } catch (reason) {
         error.value =
-            reason instanceof Error ? reason.message : 'Unable to delete pin.';
+            reason instanceof Error ? reason.message : 'Unable to delete post.';
     } finally {
         busy.value = false;
     }
@@ -348,7 +352,7 @@ onBeforeUnmount(() => {
 <template>
     <GalleryModal
         class="pin-editor"
-        :label="pin ? 'Edit pin' : 'Create pin'"
+        :label="pin ? 'Edit post' : 'Create post'"
         :busy="busy || tagBusy"
         @close="close"
     >
@@ -369,7 +373,7 @@ onBeforeUnmount(() => {
             <button
                 type="button"
                 class="ui-pill ui-icon panel-back"
-                aria-label="Back to pin editor"
+                aria-label="Back to post editor"
                 @click="screen = 'editor'"
             >
                 <GalleryIcon name="left" />
@@ -380,16 +384,13 @@ onBeforeUnmount(() => {
             <button
                 type="button"
                 class="ui-pill ui-icon panel-back"
-                aria-label="Close pin editor"
+                aria-label="Close post editor"
                 :disabled="busy"
                 @click="close"
             >
                 <GalleryIcon name="left" />
             </button>
             <div class="editor-body">
-                <span v-if="progress" class="pin-progress" role="status">{{
-                    progress
-                }}</span>
                 <div class="pin-editor-layout">
                     <div class="editor-photos">
                         <button
@@ -436,10 +437,7 @@ onBeforeUnmount(() => {
                                 +{{ images.length - 4 }}
                             </button>
                             <button
-                                v-else-if="
-                                    images.length < 4 &&
-                                    images.length < limits.max_images
-                                "
+                                v-else-if="images.length < limits.max_images"
                                 type="button"
                                 class="photo-thumbnail more-photos"
                                 aria-label="Add photos"
@@ -450,81 +448,79 @@ onBeforeUnmount(() => {
                         </div>
                     </div>
                     <div class="editor-fields">
-                        <div class="editor-field">
-                            <label for="pin-editor-title">Name</label>
-                            <textarea
-                                v-if="editingTitle"
-                                id="pin-editor-title"
-                                ref="titleInput"
-                                v-model="title"
-                                class="inline-field inline-title"
-                                rows="2"
-                                maxlength="5000"
-                                :disabled="busy"
-                                @blur="editingTitle = false"
-                                @keydown.esc.stop.prevent="editingTitle = false"
-                            ></textarea>
-                            <div v-else class="inline-display editor-name">
-                                <span>{{ title || 'Untitled' }}</span
-                                ><button
-                                    type="button"
-                                    class="edit-field-button"
-                                    aria-label="Edit title"
+                        <div class="editor-metadata">
+                            <div class="editor-field">
+                                <label for="pin-editor-title">Name</label>
+                                <textarea
+                                    v-if="editingTitle"
+                                    id="pin-editor-title"
+                                    ref="titleInput"
+                                    v-model="title"
+                                    class="inline-field inline-title"
+                                    rows="1"
+                                    maxlength="5000"
                                     :disabled="busy"
-                                    @click="editField('title')"
-                                >
-                                    <GalleryIcon name="edit" />
-                                </button>
-                            </div>
-                        </div>
-                        <div class="editor-field">
-                            <label for="pin-editor-date">Date</label>
-                            <div class="editor-date-value">
-                                <input
-                                    v-if="editingDate"
-                                    id="pin-editor-date"
-                                    ref="dateInput"
-                                    v-model="dateText"
-                                    class="inline-field inline-date"
-                                    type="text"
-                                    placeholder="DD/MM/YYYY"
-                                    maxlength="10"
-                                    size="10"
-                                    :aria-invalid="!!dateError"
-                                    :aria-describedby="
-                                        dateError ? 'pin-date-error' : undefined
+                                    @blur="editingTitle = false"
+                                    @keydown.esc.stop.prevent="
+                                        editingTitle = false
                                     "
-                                    required
-                                    :disabled="busy"
-                                    @blur="finishDate"
-                                    @keydown.enter.stop.prevent="finishDate"
-                                    @keydown.esc.stop.prevent="cancelDate"
-                                />
-                                <div v-else class="inline-display">
-                                    <time :datetime="date">{{
-                                        displayDate(date) +
-                                        (date === localDate() ? ' (today)' : '')
-                                    }}</time
+                                ></textarea>
+                                <div v-else class="inline-display editor-name">
+                                    <span>{{ title || 'Untitled' }}</span
                                     ><button
                                         type="button"
                                         class="edit-field-button"
-                                        aria-label="Edit date"
+                                        aria-label="Edit title"
                                         :disabled="busy"
-                                        @click="editField('date')"
+                                        @click="editField('title')"
                                     >
                                         <GalleryIcon name="edit" />
                                     </button>
                                 </div>
                             </div>
+                            <div class="editor-field">
+                                <label for="pin-editor-date">Date</label>
+                                <div class="editor-date-value">
+                                    <input
+                                        v-if="editingDate"
+                                        id="pin-editor-date"
+                                        ref="dateInput"
+                                        :value="dateText"
+                                        @input="inputDate"
+                                        class="inline-field inline-date"
+                                        type="text"
+                                        placeholder="DD/MM/YY"
+                                        inputmode="numeric"
+                                        aria-label="Date, DD/MM/YYYY"
+                                        maxlength="10"
+                                        size="10"
+                                        :disabled="busy"
+                                        @blur="finishDate"
+                                        @keydown.enter.stop.prevent="finishDate"
+                                        @keydown.esc.stop.prevent="
+                                            editingDate = false
+                                        "
+                                    />
+                                    <div v-else class="inline-display">
+                                        <time :datetime="date">{{
+                                            displayDate(date) +
+                                            (date === localDate()
+                                                ? ' (today)'
+                                                : '')
+                                        }}</time
+                                        ><button
+                                            type="button"
+                                            class="edit-field-button"
+                                            aria-label="Edit date"
+                                            :disabled="busy"
+                                            @click="editField('date')"
+                                        >
+                                            <GalleryIcon name="edit" />
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                        <p
-                            v-if="dateError"
-                            id="pin-date-error"
-                            class="form-error"
-                            role="alert"
-                        >
-                            {{ dateError }}
-                        </p>
                         <div class="editor-tag-field">
                             <span class="field-label">Tags</span>
                             <div
@@ -532,7 +528,7 @@ onBeforeUnmount(() => {
                                 id="pin-editor-tags"
                                 class="editor-tag-list"
                                 :class="{ 'is-expanded': tagsExpanded }"
-                                aria-label="Pin tags"
+                                aria-label="Post tags"
                             >
                                 <GalleryTag
                                     v-for="tag in selectedTags"
@@ -544,8 +540,8 @@ onBeforeUnmount(() => {
                                     selected
                                     manageable
                                     :disabled="busy || tagBusy"
-                                    :toggle-label="`Remove ${tag.title} from pin`"
-                                    :remove-label="`Remove ${tag.title} from pin`"
+                                    :toggle-label="`Remove ${tag.title} from post`"
+                                    :remove-label="`Remove ${tag.title} from post`"
                                     @toggle="removeTag(tag.id)"
                                     @delete="removeTag(tag.id)"
                                     @rename="requestRename(tag, $event)"
@@ -583,7 +579,7 @@ onBeforeUnmount(() => {
                                     :disabled="
                                         busy || tagBusy || tagIds.length >= 100
                                     "
-                                    :toggle-label="`Add ${tag.title} to pin`"
+                                    :toggle-label="`Add ${tag.title} to post`"
                                     @toggle="tagIds.push(tag.id)"
                                     @rename="requestRename(tag, $event)"
                                 />
@@ -630,6 +626,9 @@ onBeforeUnmount(() => {
                 </p>
             </div>
             <div class="panel-footer editor-footer">
+                <span v-if="progress" class="pin-progress" role="status">{{
+                    progress
+                }}</span>
                 <button
                     type="button"
                     class="ui-pill"

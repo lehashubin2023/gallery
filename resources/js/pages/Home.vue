@@ -50,6 +50,11 @@ const sortTrigger = ref<HTMLButtonElement | null>(null);
 const searchInput = ref<HTMLInputElement | null>(null);
 const activePin = ref<{ pin: GalleryPin; slide: number } | null>(null);
 const uploading = ref(false);
+const lastTagId = ref<number>();
+function postSaved(tagId?: number) {
+    lastTagId.value = tagId;
+    void load(true);
+}
 const tagList = ref<HTMLElement>();
 let tagAnimation: Animation | undefined;
 async function toggleExpanded() {
@@ -191,6 +196,11 @@ async function confirmTagAction() {
             updateTag(await renameTag(tag.id, operation.title));
         } else {
             await galleryRequest(`/tags/${tag.id}`, { method: 'DELETE' });
+
+            if (lastTagId.value === tag.id) {
+                lastTagId.value = undefined;
+            }
+
             tags.value = tags.value.filter((item) => item.id !== tag.id);
 
             if (selectedTags.value.includes(tag.id)) {
@@ -534,9 +544,10 @@ onBeforeUnmount(() => {
         <UploadPins
             v-if="uploading"
             :tags="tags"
+            :initial-tag-id="lastTagId"
             :limits="$page.props.upload_limits"
             @close="uploading = false"
-            @saved="load(true)"
+            @saved="postSaved"
             @tag-created="addTag"
             @tag-updated="updateTag"
         />
@@ -548,7 +559,7 @@ onBeforeUnmount(() => {
             :limits="$page.props.upload_limits"
             @tag-created="addTag"
             @tag-updated="updateTag"
-            @saved="load(true)"
+            @saved="postSaved($event ?? lastTagId)"
             @close="activePin = null"
             @deleted="removePin"
         />

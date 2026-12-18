@@ -6,10 +6,14 @@ import GalleryIcon from './GalleryIcon.vue';
 import GalleryModal from './GalleryModal.vue';
 import PhotoDropzone from './PhotoDropzone.vue';
 import PinEditor from './PinEditor.vue';
-const props = defineProps<{ tags: Tag[]; limits: UploadLimits }>();
+const props = defineProps<{
+    tags: Tag[];
+    limits: UploadLimits;
+    initialTagId?: number;
+}>();
 const emit = defineEmits<{
     close: [];
-    saved: [];
+    saved: [lastTagId?: number];
     tagCreated: [tag: Tag];
     tagUpdated: [tag: Tag];
 }>();
@@ -37,9 +41,9 @@ function begin(combine: boolean) {
     index.value = 0;
     decision.value = null;
 }
-function advance(saved: boolean) {
+function advance(saved: boolean, lastTagId?: number) {
     if (saved) {
-        emit('saved');
+        emit('saved', lastTagId);
     }
 
     index.value++;
@@ -55,14 +59,15 @@ function advance(saved: boolean) {
         v-if="current"
         :key="index"
         :files="current"
+        :initial-tag-id="initialTagId"
         :tags="tags"
         :limits="limits"
         :start-with-photos="trim"
         :progress="
-            drafts.length > 1 ? `Pin ${index + 1} of ${drafts.length}` : ''
+            drafts.length > 1 ? `Post ${index + 1} of ${drafts.length}` : ''
         "
         @close="emit('close')"
-        @saved="advance(true)"
+        @saved="advance(true, $event)"
         @discarded="advance(false)"
         @tag-created="emit('tagCreated', $event)"
         @tag-updated="emit('tagUpdated', $event)"
@@ -91,7 +96,7 @@ function advance(saved: boolean) {
                     : 'Combine photos as a group?'
             "
             :cancel-label="
-                decision === 'limit' ? `save as ${selected.length} pins` : 'no'
+                decision === 'limit' ? `save as ${selected.length} posts` : 'no'
             "
             :confirm-label="decision === 'limit' ? 'go to delete' : 'combine'"
             @dismiss="decision = null"

@@ -10,6 +10,14 @@ export function displayDate(value: string) {
 
     return year && month && day ? `${day}/${month}/${year}` : value;
 }
+export function formatDateInput(value: string, deleting = false) {
+    const digits = value.replace(/\D/g, '').slice(0, 8);
+    const formatted = digits.replace(/^(\d{2})(\d{2})?/, (_, day, month) =>
+        month ? `${day}/${month}/` : `${day}/`,
+    );
+
+    return deleting ? formatted.replace(/\/$/, '') : formatted;
+}
 export function parseDisplayDate(value: string): string | null {
     const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value.trim());
 
