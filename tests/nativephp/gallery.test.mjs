@@ -97,6 +97,7 @@ test('a read-only database is left intact', (t) => {
     const original = readFileSync(database);
 
     chmodSync(database, 0o444);
+
     try {
         assert.throws(start, /EACCES|EPERM/);
         assert.deepEqual(readFileSync(database), original);
